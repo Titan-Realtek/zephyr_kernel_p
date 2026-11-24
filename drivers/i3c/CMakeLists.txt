@@ -58,10 +58,37 @@ zephyr_library_sources_ifdef(
   realtek/src/rtk_i3c_dma.c
 )
 
+zephyr_library_sources_ifdef(
+  CONFIG_I3C_CADENCE
+  i3c_cdns.c
+)
+
+zephyr_library_sources_ifdef(
+  CONFIG_I3C_NPCX
+  i3c_npcx.c
+)
+
+zephyr_library_sources_ifdef(
+  CONFIG_I3C_REALTEK
+  realtek/i3c_realtek.c
+  realtek/src/rtk_i3c.c
+  realtek/src/rtk_i3c_bus.c
+)
+
+zephyr_library_sources_ifdef(
+  CONFIG_RTK_I3C_DMA
+  realtek/src/rtk_i3c_dma.c
+)
+
 zephyr_library_include_directories_ifdef(
   CONFIG_I3C_REALTEK
   realtek/include
   realtek/src
   realtek/src/core
+)
+
+zephyr_library_sources_ifdef(
+  CONFIG_I3C_TEST
+  i3c_test.c
 )
 # zephyr-keep-sorted-stop
