@@ -138,7 +138,11 @@
 #define DEV_APIS_TEST_NVMEM_REGION_SIZE  0x400
 #define NS_DATA_SIZE    (0x1B000 - DEV_APIS_TEST_NVMEM_REGION_SIZE)
 #else
-#define NS_DATA_SIZE    (0x40000)     /* 104 KB (was 0x1B000; 1K reclaimed for BL2 growth) */
+/* 256 KB. The NS image (z-udc-broker + libspdm + TFLite Micro) links ~185 KB of
+ * .data/.bss, which overflowed the old 104 KB. target_cfg.c programs
+ * NS_DATA_LIMIT from here, so this must match NS_RAM_ALIAS_BASE + 0x40000 in
+ * flash_layout.h and rts5918.dtsi sram0. */
+#define NS_DATA_SIZE    (0x40000)
 #endif
 #define NS_DATA_LIMIT   (NS_DATA_START + NS_DATA_SIZE - 1)
 

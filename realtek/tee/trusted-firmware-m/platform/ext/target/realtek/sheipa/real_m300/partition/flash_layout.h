@@ -61,7 +61,11 @@
 
 /* Size of a Secure and of a Non-secure image */
 #define FLASH_S_PARTITION_SIZE          (0x2D000) /* S partition: 180 KB */
-#define FLASH_NS_PARTITION_SIZE         (0x70000) /* NS partition: 448 KB */
+/* NS partition: 576 KB. Grown from 0x70000 (448 KB) so the merged-in
+ * z-udc-broker feature set (libspdm + TFLite Micro) fits: the NS image needs
+ * ~494 KB and overflowed the old slot by 47396 B. The extra space comes out of
+ * the 1280 KB IMAGE_EXECUTABLE_RAM window (see below). */
+#define FLASH_NS_PARTITION_SIZE         (0x90000)
 
 #if (FLASH_S_PARTITION_SIZE > FLASH_NS_PARTITION_SIZE)
 #define FLASH_MAX_PARTITION_SIZE FLASH_S_PARTITION_SIZE
@@ -255,18 +259,17 @@
 #define NS_ROM_ALIAS_BASE (0x20000000)
 
 /* RW data lives in the SAME physical SRAM, stacked ABOVE the loaded code
- * images (BL2 44K + S 180K + NS 448K, base 0x20000020, end at 0x200A8020):
- *   S  data: 0x200A8020 .. 0x200B5020 (52K)    [BL2 data overlaps here, transient]
- *   NS data: 0x200B5020 .. 0x200CF020 (104K)
- * All within the single 832K SRAM (0x20000000 .. 0x200D0000), ~4K headroom.
- * Bases moved up 0x1000 vs the original map because BL2 grew 0xA000->0xB000;
- * NS data shrank 0x1B000->0x1A000 (region_defs.h) so the top stays at 0x200CF020.
+ * images (RLTK hdr 0x20 + BL2 44K + S 180K + NS 576K, base 0x20000000):
+ *   S  data: 0x200C8020 .. 0x200D5020 (52K)    [BL2 data overlaps here, transient]
+ *   NS data: 0x200D5020 .. 0x20115020 (256K)
+ * All within the 1280K window (0x20000000 .. 0x20140000); 0x20115020 ..
+ * 0x20140000 (~172K) is left unallocated as reserve for future growth.
  */
-#define S_RAM_ALIAS_BASE  (0x200A8020)
-#define NS_RAM_ALIAS_BASE (0x200B5020)
+#define S_RAM_ALIAS_BASE  (0x200C8020)
+#define NS_RAM_ALIAS_BASE (0x200D5020)
 
 #define TOTAL_ROM_SIZE FLASH_TOTAL_SIZE
-#define TOTAL_RAM_SIZE (0xD0000)      /* 832 KB physical SRAM */
+#define TOTAL_RAM_SIZE (0x140000)     /* 1280 KB executable SRAM window */
 
 #define IMAGE_EXECUTABLE_RAM_START  (0x20000000)
 #define IMAGE_EXECUTABLE_RAM_SIZE   (0x140000)
