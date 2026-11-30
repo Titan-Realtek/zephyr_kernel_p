@@ -11,3 +11,30 @@
 #include <realtek/ec/rts5918.dtsi>
 
 /* 7148-specific overrides go here (e.g. sram0 size, mbx, ps2). */
+
+// 261130 Jeff Mailbox HW IP Enable
+/*
+ * MBX block grows to 0xD4 on 7148: new LDN register @0xD0
+ * (IO base + enable). A DT "reg" property can't be patched per entry,
+ * so the whole list is restated; only the last (MBX) size changes.
+ * reg-names / interrupts are inherited unchanged from rts5918.dtsi.
+ */
+&espi0 {
+	reg = <0x40220000 0x200		/* espi target */
+	       0x40221200 0x01c		/* port80 */
+	       0x40221400 0x1c			/* ACPI */
+	       0x4022141C 0x1C			/* PROMT0 */
+	       0x40221438 0x1C			/* PROMT1 */
+	       0x40221454 0x1C			/* PROMT2 */
+	       0x40221470 0x1C			/* PROMT3 */
+	       0x40221000 0x14			/* EMI0 */
+	       0x40221020 0x14			/* EMI1 */
+	       0x40221040 0x14			/* EMI2 */
+	       0x40221060 0x14			/* EMI3 */
+	       0x40221080 0x14			/* EMI4 */
+	       0x402210A0 0x14			/* EMI5 */
+	       0x402210C0 0x14			/* EMI6 */
+	       0x402210E0 0x14			/* EMI7 */
+	       0x40221700 0x1c			/* KBC */
+	       0x40220600 0xd4>;		/* MBX: 0xd0 -> 0xd4 (LDN @0xD0) */
+};

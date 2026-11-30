@@ -7,19 +7,21 @@
 #ifndef _REALTEK_RTS5918_REG_MBOX_H
 #define _REALTEK_RTS5918_REG_MBOX_H
 
-#define MBX_BASE                    0x400B1600UL
+#define MBX_BASE                    0x40220600UL
 #define MBX                         ((MBX_Type*)               MBX_BASE)
 
 /* =========================================================================================================================== */
 /* ================                                            MBX                                            ================ */
 /* =========================================================================================================================== */
 
+// 261130 Jeff Mailbox HW IP Enable
 struct mbox_reg {
-  const volatile uint32_t STS;
-  volatile uint32_t DATA[48];
-  volatile uint32_t INTCTRL;
-  volatile uint32_t IRQNUM;
-  volatile uint32_t INTSTS;
+  volatile uint32_t STS;          /* 0x00  R/W on 7148 (const removed) */
+  volatile uint32_t DATA[48];     /* 0x04 ~ 0xC0 */
+  volatile uint32_t INTCTRL;      /* 0xC4 */
+  volatile uint32_t IRQNUM;       /* 0xC8 */
+  volatile uint32_t INTSTS;       /* 0xCC */
+  volatile uint32_t LDN;          /* 0xD0  7148 new: LDN mailbox IO base + enable */
 };
 
 /**
@@ -67,7 +69,19 @@ struct mbox_reg {
                  uint32_t            : 30;
       } INTSTS_b;
     } ;
-  } MBX_Type;                                     /*!< Size = 208 (0xd0)                                                         */
+
+    // 261130 Jeff Mailbox HW IP Enable
+    union {
+      volatile uint32_t LDN;                         /*!< (@ 0x000000D0) MAILBOX LDN REGISTER (7148)                                */
+
+      struct {
+        volatile uint32_t EN         : 1;            /*!< [0..0] LDN mailbox enable                                                 */
+                 uint32_t            : 7;
+        volatile uint32_t BASE       : 16;           /*!< [23..8] LDN mailbox I/O port base address                                 */
+                 uint32_t            : 8;
+      } LDN_b;
+    } ;
+  } MBX_Type;                                     /*!< Size = 212 (0xd4)                                                         */
 
 /* =========================================================================================================================== */
 /* ================                                            MBX                                            ================ */
@@ -92,6 +106,13 @@ struct mbox_reg {
 #define MBX_INTSTS_STS_Msk                (0x1UL)                   /*!< STS (Bitfield-Mask: 0x01)                             */
 #define MBX_INTSTS_CLR_Pos                (1UL)                     /*!< CLR (Bit 1)                                           */
 #define MBX_INTSTS_CLR_Msk                (0x2UL)                   /*!< CLR (Bitfield-Mask: 0x01)                             */
+/* ==========================================================  LDN  ========================================================== */
+// 261130 Jeff Mailbox HW IP Enable
+/* 7148 only (400B_16XX_mailbox doc): [23:16]=IO base[15:8], [15:8]=IO base[7:0], [0]=enable */
+#define MBX_LDN_EN_Pos                    (0UL)                     /*!< EN (Bit 0)                                            */
+#define MBX_LDN_EN_Msk                    (0x1UL)                   /*!< EN (Bitfield-Mask: 0x01)                              */
+#define MBX_LDN_BASE_Pos                  (8UL)                     /*!< BASE (Bit 8)                                          */
+#define MBX_LDN_BASE_Msk                  (0xFFFF00UL)              /*!< BASE (Bitfield-Mask: 0xffff)                          */
 
 
 #endif /* _REALTEK_RTS5918_REG_MBOX_H */

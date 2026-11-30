@@ -8262,7 +8262,7 @@ typedef struct {                                /*!< (@ 0x400B1400) MONOTONIC St
   * @brief Mailbox Controller (MBX)
   */
 
-typedef struct {                                /*!< (@ 0x40221600) MBX Structure                                              */
+typedef struct {                                /*!< (@ 0x40220600) MBX Structure                                              */
   
   union {
     __IOM uint32_t STS;                         /*!< (@ 0x00000000) MAILBOX STATUS REGISTER                                    */
@@ -8311,7 +8311,19 @@ typedef struct {                                /*!< (@ 0x40221600) MBX Structur
             uint32_t            : 30;
     } MBXINTSTS_b;
   } ;
-} MBX_Type;                                     /*!< Size = 208 (0xd0)                                                         */
+
+  // 261130 Jeff Mailbox HW IP Enable
+  union {
+    __IOM uint32_t LDN;                         /*!< (@ 0x000000D0) MAILBOX LDN REGISTER (7148)                                */
+
+    struct {
+      __IOM uint32_t EN         : 1;            /*!< [0..0] LDN mailbox enable                                                 */
+            uint32_t            : 7;
+      __IOM uint32_t BASE       : 16;           /*!< [23..8] LDN mailbox I/O port base address                                 */
+            uint32_t            : 8;
+    } LDN_b;
+  } ;
+} MBX_Type;                                     /*!< Size = 212 (0xd4)                                                         */
 
 
 
@@ -11893,7 +11905,7 @@ typedef struct {                                /*!< (@ 0x40264000) PUFOTP Struc
 #define PORT80_BASE                 0x40221200UL
 #define ESPI_BASE                   0x40220000UL
 #define MONOTONIC_BASE              0x400B1400UL
-#define MBX_BASE                    0x40221600UL
+#define MBX_BASE                    0x40220600UL
 #define LEDSTP_BASE                 0x40251A00UL
 #define LEDDBG0_BASE                0x4000F930UL
 #define LEDDBG1_BASE                0x4000F944UL
