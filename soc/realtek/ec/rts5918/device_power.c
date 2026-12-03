@@ -10,15 +10,12 @@
 
 #include "device_power.h"
 
-void before_rts5918_sleep(void)
+__weak void before_rts5918_sleep(void)
 {
-	__disable_irq();
-	__set_BASEPRI(0);
-	__ISB();
+
 }
 
-void after_rts5918_sleep(void)
+__weak void after_rts5918_sleep(void)
 {
-	__enable_irq();
-	__ISB();
+
 }

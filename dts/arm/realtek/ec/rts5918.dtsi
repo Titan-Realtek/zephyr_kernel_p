@@ -34,7 +34,7 @@
 			suspend_to_ram: suspend_to_ram {
 				compatible = "zephyr,power-state";
 				power-state-name = "suspend-to-ram";
-				min-residency-us = <250000000>;
+				min-residency-us = <1000>;
 			};
 		};
 	};
