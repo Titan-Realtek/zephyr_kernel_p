@@ -461,9 +461,9 @@ static void acpi_obe_isr(const struct device *dev)
 	struct espi_evt_data_acpi *acpi_evt = (struct espi_evt_data_acpi *)&evt.evt_data;
 	volatile struct acpi_reg *const acpi_reg = espi_config->acpi_reg;
 
-	 if (acpi_reg->STS & ACPI_STS_OBF) {
-	// 	acpi_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-	 }
+	//  if (acpi_reg->STS & ACPI_STS_OBF) {
+	//  	acpi_reg->STS |= ACPI_STS_CLR_OBF_FULL;
+	//  }
 
 	acpi_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
 	/* Notify application that host already read out data. */
@@ -754,9 +754,9 @@ static void promt0_obe_isr(const struct device *dev)
 		sts_new |= ACPI_STS_CLR_OBF_FULL_STS;
 		promt0_reg->STS = sts_new;
 #endif
-		if (promt0_reg->STS & ACPI_STS_OBF) {
-			promt0_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-		}
+		// if (promt0_reg->STS & ACPI_STS_OBF) {
+		// 	promt0_reg->STS |= ACPI_STS_CLR_OBF_FULL;
+		// }
 		promt0_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
 	}
 
@@ -860,9 +860,9 @@ static void promt1_obe_isr(const struct device *dev)
 	volatile struct acpi_reg *const promt1_reg = espi_config->promt1_reg;
 	struct espi_evt_data_acpi *promt1_evt = (struct espi_evt_data_acpi *)&evt.evt_data;
 
-	if (promt1_reg->STS & ACPI_STS_OBF) {
-		promt1_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-	}
+	// if (promt1_reg->STS & ACPI_STS_OBF) {
+	// 	promt1_reg->STS |= ACPI_STS_CLR_OBF_FULL;
+	// }
 	promt1_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
 	/* Notify application that host already read out data. */
 	promt1_evt->type = 0;
@@ -973,9 +973,9 @@ static void promt2_obe_isr(const struct device *dev)
 	struct rts5918_pvt_io_evt *pvt =
 		(struct rts5918_pvt_io_evt *)&evt.evt_data;
 
-	if (promt2_reg->STS & ACPI_STS_OBF) {
-		promt2_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-	}
+	// if (promt2_reg->STS & ACPI_STS_OBF) {
+	// 	promt2_reg->STS |= ACPI_STS_CLR_OBF_FULL;
+	// }
 	promt2_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
 
 	pvt->type = ESPIHUB_PVT_IO_4CCCMD_OBE;
@@ -1086,9 +1086,9 @@ static void promt3_obe_isr(const struct device *dev)
 	struct rts5918_pvt_io_evt *pvt =
 		(struct rts5918_pvt_io_evt *)&evt.evt_data;
 
-	if (promt3_reg->STS & ACPI_STS_OBF) {
-		promt3_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-	}
+	// if (promt3_reg->STS & ACPI_STS_OBF) {
+	// 	promt3_reg->STS |= ACPI_STS_CLR_OBF_FULL;
+	// }
 	promt3_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
 
 	pvt->type = ESPIHUB_PVT_IO_NVS_OBE;
