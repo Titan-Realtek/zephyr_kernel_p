@@ -972,12 +972,12 @@ static void promt2_obe_isr(const struct device *dev)
 	};
 	struct rts5918_pvt_io_evt *pvt =
 		(struct rts5918_pvt_io_evt *)&evt.evt_data;
+			uint32_t sts = promt2_reg->STS;
 
-	// if (promt2_reg->STS & ACPI_STS_OBF) {
-	// 	promt2_reg->STS |= ACPI_STS_CLR_OBF_FULL;
-	// }
 	promt2_reg->STS |= ACPI_STS_CLR_OBF_FULL_STS;
-
+	if (sts & ACPI_STS_OBF) {
+		return;
+	}
 	pvt->type = ESPIHUB_PVT_IO_4CCCMD_OBE;
 	pvt->data = 0;
 	espi_send_callbacks(&espi_data->callbacks, dev, evt);
