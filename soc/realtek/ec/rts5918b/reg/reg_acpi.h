@@ -30,13 +30,18 @@ struct acpi_reg {
 #define ACPI_STS_CLR_IBF_FULL   BIT(9)
 #define ACPI_STS_OBF_FULL_STS   BIT(10)
 #define ACPI_STS_CLR_OBF_FULL_STS   BIT(11)
-/* IB */
-#define ACPI_IB_IBDAT_Pos (0UL)
-#define ACPI_IB_IBDAT_Msk GENMASK(7, 0)
+// 261204 Jeff IO port 4-byte (7148 datasheet: 4022_14xx_686cport)
+/* 7148 new: number of bytes in this host transfer (R) */
+#define ACPI_STS_DATA_LEN_Pos   (12UL)
+#define ACPI_STS_DATA_LEN_Msk   GENMASK(13, 12)
 
-/* OB */
+/* IB: 7148 widened to 4 bytes (byte0 [7:0] ~ byte3 [31:24]) */
+#define ACPI_IB_IBDAT_Pos (0UL)
+#define ACPI_IB_IBDAT_Msk GENMASK(31, 0)
+
+/* OB: 7148 widened to 4 bytes (byte0 [7:0] ~ byte3 [31:24]) */
 #define ACPI_OB_OBDAT_Pos (0UL)
-#define ACPI_OB_OBDAT_Msk GENMASK(7, 0)
+#define ACPI_OB_OBDAT_Msk GENMASK(31, 0)
 
 /* PTADDR */
 #define ACPI_PTADDR_ADDR_Pos   (0UL)
