@@ -1747,7 +1747,7 @@ static void espi_vw_idx2_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX2;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx2;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX2CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX2CHG) {
 		espi_vw_ch_cached_data.idx2 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx2_signals); i++) {
@@ -1758,10 +1758,10 @@ static void espi_vw_idx2_isr(const struct device *dev)
 				vw_idx2_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx2 == espi_reg->EVIDX2) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX2CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx2 == espi_reg->EVIDX2) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX2CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx3_signals[] = {
@@ -1777,7 +1777,7 @@ static void espi_vw_idx3_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX3;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx3;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX3CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX3CHG) {
 		espi_vw_ch_cached_data.idx3 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx3_signals); i++) {
@@ -1788,10 +1788,10 @@ static void espi_vw_idx3_isr(const struct device *dev)
 				vw_idx3_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx3 == espi_reg->EVIDX3) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX3CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx3 == espi_reg->EVIDX3) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX3CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx7_signals[] = {
@@ -1807,7 +1807,7 @@ static void espi_vw_idx7_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX7;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx7;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX7CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX7CHG) {
 		espi_vw_ch_cached_data.idx7 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx7_signals); i++) {
@@ -1818,10 +1818,10 @@ static void espi_vw_idx7_isr(const struct device *dev)
 				vw_idx7_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx7 == espi_reg->EVIDX7) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX7CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx7 == espi_reg->EVIDX7) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX7CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx41_signals[] = {
@@ -1837,7 +1837,7 @@ static void espi_vw_idx41_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX41;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx41;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX41CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX41CHG) {
 		espi_vw_ch_cached_data.idx41 = cur_idx_data;
 		for (int i = 0; i < ARRAY_SIZE(vw_idx41_signals); i++) {
 			enum espi_vwire_signal vw_signal = vw_idx41_signals[i].signal;
@@ -1847,10 +1847,10 @@ static void espi_vw_idx41_isr(const struct device *dev)
 				vw_idx41_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx41 == espi_reg->EVIDX41) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX41CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx41 == espi_reg->EVIDX41) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX41CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx42_signals[] = {
@@ -1865,7 +1865,7 @@ static void espi_vw_idx42_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX42;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx42;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX42CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX42CHG) {
 		espi_vw_ch_cached_data.idx42 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx42_signals); i++) {
@@ -1876,10 +1876,10 @@ static void espi_vw_idx42_isr(const struct device *dev)
 				vw_idx42_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx42 == espi_reg->EVIDX42) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX42CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx42 == espi_reg->EVIDX42) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX42CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx43_signals[] = {};
@@ -1891,7 +1891,7 @@ static void espi_vw_idx43_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX43;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx43;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX43CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX43CHG) {
 		espi_vw_ch_cached_data.idx43 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx43_signals); i++) {
@@ -1902,10 +1902,10 @@ static void espi_vw_idx43_isr(const struct device *dev)
 				vw_idx43_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx43 == espi_reg->EVIDX43) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX43CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx43 == espi_reg->EVIDX43) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX43CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx44_signals[] = {};
@@ -1917,7 +1917,7 @@ static void espi_vw_idx44_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX44;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx44;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX44CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX44CHG) {
 		espi_vw_ch_cached_data.idx44 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx44_signals); i++) {
@@ -1928,10 +1928,10 @@ static void espi_vw_idx44_isr(const struct device *dev)
 				vw_idx44_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx44 == espi_reg->EVIDX44) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX44CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx44 == espi_reg->EVIDX44) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX44CHG;
+		// }
+	//}
 }
 
 static const struct espi_vw_signal_t vw_idx47_signals[] = {
@@ -1945,7 +1945,7 @@ static void espi_vw_idx47_isr(const struct device *dev)
 	uint8_t cur_idx_data = espi_reg->EVIDX47;
 	uint8_t updated_bit = cur_idx_data ^ espi_vw_ch_cached_data.idx47;
 
-	if (espi_reg->EVSTS & ESPI_EVSTS_IDX47CHG) {
+	//if (espi_reg->EVSTS & ESPI_EVSTS_IDX47CHG) {
 		espi_vw_ch_cached_data.idx47 = cur_idx_data;
 
 		for (int i = 0; i < ARRAY_SIZE(vw_idx47_signals); i++) {
@@ -1956,10 +1956,10 @@ static void espi_vw_idx47_isr(const struct device *dev)
 				vw_idx47_signals[i].vw_signal_callback(dev);
 			}
 		}
-		if (espi_vw_ch_cached_data.idx47 == espi_reg->EVIDX47) {
-			espi_reg->EVSTS = ESPI_EVSTS_IDX47CHG;
-		}
-	}
+		// if (espi_vw_ch_cached_data.idx47 == espi_reg->EVIDX47) {
+		// 	espi_reg->EVSTS = ESPI_EVSTS_IDX47CHG;
+		// }
+	//}
 }
 
 static void espi_vw_idx4a_isr(const struct device *dev)

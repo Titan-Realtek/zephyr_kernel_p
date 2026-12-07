@@ -34,6 +34,7 @@ struct ps2_regs {
 #define PS2_STS_TXSTRTO_Pos         (5U)
 #define PS2_STS_TXTO_Pos            (6U)
 #define PS2_STS_RXTO_Pos            (7U)
+#define PS2_STS_RDS_Pos             (8U)
 
 #define PS2_INTEN_STRINTEN_Pos      (0U)
 #define PS2_INTEN_TDSINTEN_Pos      (1U)

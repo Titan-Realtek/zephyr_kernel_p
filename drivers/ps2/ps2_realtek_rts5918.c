@@ -257,19 +257,11 @@ static void ps2_rts5918_isr(const struct device *dev)
 		regs->INTEN &= ~BIT(PS2_INTEN_STRINTEN_Pos);
 
 		/* PS/2 End of Transaction */
-    } else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos)) {
+    } else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos) || IS_BIT_SET(regs->STS, PS2_STS_RDS_Pos)) {
         regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
-		key = irq_lock();
+
 		/* backup Status register */
 		ps2_sts = regs->STS;
-		/* clear all status pending bit */
-		regs->STS |= 0xff;
-		/* Clear NVIC IRQ */
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
-		/* Enable STR and TDS Interrupt */
-		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
-		irq_unlock(key);
-
         /* Tx is done */
 		if (temp_cnt == 1) {
 		// if (IS_BIT_SET(regs->CTRL, PS2_CTRL_MDSEL_Pos)) {
@@ -299,6 +291,15 @@ static void ps2_rts5918_isr(const struct device *dev)
 				LOG_ERR("ps2 rx error");
 			}
 		}
+
+		key = irq_lock();
+		/* clear all status pending bit */
+		regs->STS |= 0xff;
+		/* Clear NVIC IRQ */
+		NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
+		/* Enable STR and TDS Interrupt */
+		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
+		irq_unlock(key);		
 		// regs->STS |= 0xff;
         /*
 		 * Re-enable the Start Of Transaction interrupt when
