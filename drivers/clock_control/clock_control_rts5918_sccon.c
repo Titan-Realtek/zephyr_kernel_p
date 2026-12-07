@@ -412,7 +412,7 @@ static int rts5918_periph_clock_control(const struct device *dev, clock_control_
 		case RTS5918_CLK_I2C:
 			if( true == on_off ){
 				sys_reg->SYSCLK |= SYSTEM_SYSCLK__I2C_Msk;
-				//sys_reg->SYSCLKSEL |= (0x01 << SYSTEM_SYSCLKSEL__I2C_Pos);
+				sys_reg->SYSCLKSEL |= (0x01 << SYSTEM_SYSCLKSEL__I2C_Pos);
 				switch (clk_idx) {
 				case RTS5918_I2C1_PWR:
 					sys_reg->IPCLK1 |= SYSTEM_IPCLK1__I2C1_Msk;
