@@ -358,6 +358,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_2: i2c@40250200 {
@@ -369,6 +371,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_3: i2c@40250400 {
@@ -380,6 +384,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_4: i2c@40250600 {
@@ -391,6 +397,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_5: i2c@40250800 {
@@ -402,6 +410,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_6: i2c@40250a00 {
@@ -413,6 +423,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_7: i2c@40250c00 {
@@ -424,6 +436,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_8: i2c@40250e00 {
@@ -435,6 +449,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_9: i2c@40251000 {
@@ -446,6 +462,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_10: i2c@40251200 {
@@ -457,6 +475,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i2c_11: i2c@40251400 {
@@ -468,6 +488,8 @@
 			status = "disabled";
 			#address-cells = <1>;
 			#size-cells = <0>;
+			lcnt-offset = <40>;
+			hcnt-offset = <35>;
 		};
 
 		i3c1: i3c@40004000 {
