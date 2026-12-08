@@ -7,8 +7,9 @@ zephyr_include_directories(.)
 
 # --- Handle RTS5918 img tool ---
 if (CONFIG_REALTEK_RTS5918_IMG_HEADER)
-    set(RTS_BIN_NAME ${CONFIG_KERNEL_BIN_NAME}.rts5918.bin)
-    set(RTS_PAD_BIN_NAME ${CONFIG_KERNEL_BIN_NAME}.rts5918.pad.bin)
+    set(RTS_SOC_NAME ${CONFIG_SOC})
+    set(RTS_BIN_NAME ${CONFIG_KERNEL_BIN_NAME}.${RTS_SOC_NAME}.bin)
+    set(RTS_PAD_BIN_NAME ${CONFIG_KERNEL_BIN_NAME}.${RTS_SOC_NAME}.pad.bin)
 
     # Set tool base
     set(IMG_TOOL_DIR ${ZEPHYR_BASE}/soc/realtek/ec/common/rts5918_imgtool)
