@@ -1209,6 +1209,9 @@ static void espi_periph_ch_isr(const struct device *dev)
 				espi_send_callbacks(&data->callbacks, dev, evt);
 			}
 		}
+// 261130 Jeff Mailbox HW IP Enable
+// 7148 decodes 0x1610/0x1611 by LDN mailbox HW, so IOSHORT never sees them
+#ifndef CONFIG_ESPI_MBOX
 		else if (io_address == 0x1610 /* index */) {
 			if(espi_reg->IOSHORTSTS & ESPI_IOSHORTSTS_TYPE) {
 				/* Host Write Index */
@@ -1228,7 +1231,9 @@ static void espi_periph_ch_isr(const struct device *dev)
 			evt.evt_details = ESPI_PERIPHERAL_HOST_IO_PVT;
 			espi_send_callbacks(&data->callbacks, dev, evt);
 		}
+#endif
 
+#ifndef CONFIG_ESPI_MBOX
 		if (io_address == 0x1610 || io_address == 0x1611) {
 			if ((*((uint32_t * volatile)0x40100834) & BIT(4)) && (espi_reg->EFSTS & BIT(3))) {
 				int key = irq_lock();
@@ -1244,7 +1249,10 @@ static void espi_periph_ch_isr(const struct device *dev)
 				}
 			}
 		}
-		else {
+		else
+#endif
+		{
+			/* respond to HW for every other IOSHORT address (e.g. 0x86) */
 			int key = irq_lock();
 			espi_reg->EPSTS = ESPI_EPSTS_WR_HOLE;
 			espi_reg->IOSHORTSTS |= ESPI_IOSHORTSTS_RSPSTART | ESPI_IOSHORTSTS_ACCEPT;
@@ -3022,12 +3030,13 @@ static void espi_mbox_isr(const struct device *dev)
 	struct espi_event evt = {ESPI_BUS_PERIPHERAL_NOTIFICATION, ESPI_PERIPHERAL_MBOX,
 		ESPI_PERIPHERAL_NODATA};
 
-	LOG_ERR("mbox trig!!!!!!!!");
-
-	espi_send_callbacks(&espi_data->callbacks, dev, evt);
-
+	// 261130 Jeff Mailbox HW IP Enable
+	/* clear first: a host STS write during the callback must not be lost */
 	mbox_reg->INTSTS = MBX_INTSTS_CLR_Msk;		// W1C
 
+	/* pass the STS value written by host to the upper layer */
+	evt.evt_data = mbox_reg->STS & MBX_STS_STS_Msk;
+	espi_send_callbacks(&espi_data->callbacks, dev, evt);
 }
 
 #define SYSTEM_MMAP (0x40100000ul)
@@ -3039,16 +3048,27 @@ static void espi_mbox_isr(const struct device *dev)
 static int espi_mabox_setup(const struct device *dev)
 {
 	const struct espi_rts5918_config *const espi_config = dev->config;
-	struct espi_rts5918_data *espi_data = (struct espi_rts5918_data *)dev->data;
 	volatile struct mbox_reg *const mbox_reg = espi_config->mbox_reg;
 
-	LOG_ERR("MBOX start!!!");
+	// 261130 Jeff Mailbox HW IP Enable
+	/* 1. clear stale interrupt status (W1C) */
+	mbox_reg->INTSTS = MBX_INTSTS_CLR_Msk;
+
+	/* 2. host writes STS -> interrupt EC. EC->host auto VW IRQ (IRQEN) left off */
 	mbox_reg->INTCTRL = MBX_INTCTRL_INTEN_Msk;
+
+#ifdef CONFIG_SOC_RTS5918B
+	/* 3. LDN mailbox: HW decodes host IO @ CONFIG_ESPI_MBOX_IO_BASE (0x1610 -> 0x00161001) */
+	mbox_reg->LDN = ((CONFIG_ESPI_MBOX_IO_BASE << MBX_LDN_BASE_Pos) & MBX_LDN_BASE_Msk)
+			| MBX_LDN_EN_Msk;
+#endif
+
+	/* 4. drop any pending IRQ, then hook up and enable the mbx ISR */
+	NVIC_ClearPendingIRQ(DT_IRQ_BY_NAME(DT_DRV_INST(0), mbx, irq));
 	IRQ_CONNECT(DT_IRQ_BY_NAME(DT_DRV_INST(0), mbx, irq),
 	DT_IRQ_BY_NAME(DT_DRV_INST(0), mbx, priority), espi_mbox_isr,
 	DEVICE_DT_GET(DT_DRV_INST(0)), 0);
 	irq_enable(DT_IRQ_BY_NAME(DT_DRV_INST(0), mbx, irq));
-	LOG_ERR("MBOX end!!!");
 
 	return 0;
 }
@@ -3521,7 +3541,8 @@ static const struct espi_rts5918_config espi_rts5918_config = {
 	.port80_clk_idx = DT_CLOCKS_CELL_BY_NAME(DT_DRV_INST(0), port80, clk_idx),
 #endif
 #ifdef CONFIG_ESPI_MBOX
-	.mbox_reg = (volatile struct portmbox_reg *const)DT_INST_REG_ADDR_BY_NAME(0, mbx),
+	// 261130 Jeff Mailbox HW IP Enable
+	.mbox_reg = (volatile struct mbox_reg *const)DT_INST_REG_ADDR_BY_NAME(0, mbx),
 
 #endif
 	.clk_dev = DEVICE_DT_GET(DT_INST_CLOCKS_CTLR(0)),

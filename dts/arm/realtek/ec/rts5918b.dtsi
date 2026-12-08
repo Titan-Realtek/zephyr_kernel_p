@@ -206,7 +206,7 @@
 			       0x402210C0 0x14			/* EMI6 */
 			       0x402210E0 0x14			/* EMI7 */
 			       0x40221700 0x1c			/* KBC */
-			       0x40221600 0xd0>;		/* MBX */
+			       0x40220600 0xd4>;		/* MBX */
 
 			reg-names = "espi_target", "port80", "acpi", "promt0", "promt1", "promt2",
 				    "promt3", "emi0", "emi1", "emi2", "emi3", "emi4", "emi5",

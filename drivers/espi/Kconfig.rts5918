@@ -57,6 +57,24 @@ config ESPI_RTS5918_TYPE_A
 	bool "Enable for RTS5918 type-A"
 	default n
 
+# 261130 Jeff Mailbox HW IP Enable
+config ESPI_MBOX
+	bool "Realtek RTS5918 HW mailbox (LDN mailbox)"
+	depends on ESPI_PERIPHERAL_CHANNEL
+	default y if SOC_SERIES_RTS5918
+	help
+	  Use the HW mailbox block (LDN mailbox) for host <-> EC data
+	  exchange. RTS5918B (7148) only; RTS5918 (7088) keeps the
+	  IOSHORT software path.
+
+config ESPI_MBOX_IO_BASE
+	hex "Host I/O base address of LDN mailbox"
+	depends on ESPI_MBOX
+	default 0x1610
+	help
+	  Host I/O port the HW decodes into the mailbox block
+	  (written to MBX LDN register @0xD0).
+
 if ESPI_RTS5918
 
 	config ESPI_OOB_CHANNEL
