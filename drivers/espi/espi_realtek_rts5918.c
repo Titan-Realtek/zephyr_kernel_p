@@ -1197,20 +1197,20 @@ static void espi_periph_ch_isr(const struct device *dev)
 		struct espi_evt_data_acpi *ioshort_evt = (struct espi_evt_data_acpi *)&evt.evt_data;
 		const uint16_t io_address = espi_reg->IOSHORTRDADDR & ESPI_IOSHORTRDADDR_ADDR;
 
-		/* The data in IOSHORT Input Buffer */
-		ioshort_evt->data = (espi_reg->IOSHORTRDDATA & 0xff);
-
-    	// LOG_ERR("addr 0x%X value 0x%X", io_address, ioshort_evt->data);
 		if(io_address == 0x86) {
 			// Handle Bios debug port ch1 (86h)
 			if(espi_reg->IOSHORTSTS & ESPI_IOSHORTSTS_TYPE) {
 				evt.evt_details = ESPI_PERIPHERAL_DEBUG_PORT80;
 				evt.evt_details |= (ESPI_PERIPHERAL_INDEX_1 << 16);
+				/* read data from Input Buffer */
+				evt.evt_data = espi_reg->IOSHORTRDDATA;
 				espi_send_callbacks(&data->callbacks, dev, evt);
 			}
 		}
 		else if (io_address == 0x1610 /* index */) {
 			if(espi_reg->IOSHORTSTS & ESPI_IOSHORTSTS_TYPE) {
+				/* The data in IOSHORT Input Buffer */
+				ioshort_evt->data = (espi_reg->IOSHORTRDDATA & 0xff);
 				/* Host Write Index */
 				evt.evt_details = ESPI_PERIPHERAL_HOST_IO_PVT;
 				ioshort_evt->type = ESPIHUB_PVT_IO_MBI_INDEX;
@@ -1218,6 +1218,8 @@ static void espi_periph_ch_isr(const struct device *dev)
 			}
 		}
 		else if (io_address == 0x1611 /* data */) {
+			/* The data in IOSHORT Input Buffer */
+			ioshort_evt->data = (espi_reg->IOSHORTRDDATA & 0xff);
 			if(espi_reg->IOSHORTSTS & ESPI_IOSHORTSTS_TYPE) {
 				/* Host Write */
 				ioshort_evt->type = ESPIHUB_PVT_IO_MBI_WRITE;
