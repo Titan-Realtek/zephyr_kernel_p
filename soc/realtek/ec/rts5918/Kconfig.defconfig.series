@@ -9,5 +9,6 @@ config NUM_IRQS
 	default 240
 
 rsource "Kconfig.defconfig.rts5918"
+rsource "Kconfig.defconfig.rts5918b"
 
 endif # SOC_SERIES_RTS5918

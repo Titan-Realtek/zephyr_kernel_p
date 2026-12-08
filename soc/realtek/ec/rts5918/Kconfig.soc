@@ -16,5 +16,10 @@ config SOC_RTS5918
 	bool
 	select SOC_SERIES_RTS5918
 
+config SOC_RTS5918B
+	bool
+	select SOC_SERIES_RTS5918
+
 config SOC
-	default "rts5918" if SOC_RTS5918
+	default "rts5918b" if SOC_RTS5918B
+	default "rts5918"  if SOC_RTS5918
