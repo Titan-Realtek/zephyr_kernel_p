@@ -5,12 +5,12 @@
 
 zephyr_include_directories(${ZEPHYR_BASE}/drivers)
 zephyr_sources(soc.c)
-zephyr_include_directories(.)
+zephyr_include_directories(. ${CONFIG_SOC})
 
 zephyr_sources_ifdef(CONFIG_PM
   device_power.c
   power.c
-  )
+)
 
 zephyr_sources_ifdef(CONFIG_RTS5918_DEBUG_SWJ debug_swj.c)
 
