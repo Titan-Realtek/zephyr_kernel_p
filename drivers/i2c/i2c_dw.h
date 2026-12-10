@@ -64,16 +64,14 @@ typedef void (*i2c_isr_cb_t)(const struct device *port);
 
 /* IC_CON Low count and high count default values */
 /* TODO verify values for high speed */
-#if 0
 #define I2C_STD_HCNT (CONFIG_I2C_DW_CLOCK_SPEED * 4)
 #define I2C_STD_LCNT (CONFIG_I2C_DW_CLOCK_SPEED * 5)
+#if 0
 #define I2C_FS_HCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 6) / 8)
 #define I2C_FS_LCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 7) / 8)
 #else
-#define I2C_STD_HCNT (CONFIG_I2C_DW_CLOCK_SPEED * 3 + 18)
-#define I2C_STD_LCNT (CONFIG_I2C_DW_CLOCK_SPEED * 6 + 18)
-#define I2C_FS_HCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 5) / 8 + 5)
-#define I2C_FS_LCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 8) / 8 + 5)
+#define I2C_FS_HCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 5) / 8)
+#define I2C_FS_LCNT  ((CONFIG_I2C_DW_CLOCK_SPEED * 8) / 8)
 #endif
 #define I2C_FSP_HCNT ((CONFIG_I2C_DW_CLOCK_SPEED * 2) / 8)
 #define I2C_FSP_LCNT ((CONFIG_I2C_DW_CLOCK_SPEED * 2) / 8)
@@ -96,10 +94,18 @@ typedef void (*i2c_isr_cb_t)(const struct device *port);
 #define I2C_DW_TX_WATERMARK 2
 #define I2C_DW_RX_WATERMARK 7
 
+#define SDA_HOLD_INVALID UINT32_MAX
+
+/* convert sda hold time in nanoseconds to DW I2C clock ticks at build time */
+#define HOLD_TIME_TO_TICKS(i2c_sda_hold_time_ns)                                                \
+	   ((uint32_t)DIV_ROUND_UP((uint64_t)(CONFIG_I2C_DW_CLOCK_SPEED) * (i2c_sda_hold_time_ns), \
+							   1000ULL))
 struct i2c_dw_rom_config {
 	DEVICE_MMIO_ROM;
 	i2c_isr_cb_t config_func;
 	uint32_t bitrate;
+	uint32_t sda_hold_tx;
+	uint32_t sda_hold_rx;
 	uint32_t irqnumber;
 	int16_t lcnt_offset;
 	int16_t hcnt_offset;

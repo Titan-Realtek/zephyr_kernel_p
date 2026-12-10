@@ -359,7 +359,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_2: i2c@40250200 {
@@ -372,7 +373,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_3: i2c@40250400 {
@@ -385,7 +387,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_4: i2c@40250600 {
@@ -398,7 +401,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_5: i2c@40250800 {
@@ -411,7 +415,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_6: i2c@40250a00 {
@@ -424,7 +429,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_7: i2c@40250c00 {
@@ -437,7 +443,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_8: i2c@40250e00 {
@@ -450,7 +457,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_9: i2c@40251000 {
@@ -463,7 +471,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_10: i2c@40251200 {
@@ -476,7 +485,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i2c_11: i2c@40251400 {
@@ -489,7 +499,8 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			lcnt-offset = <40>;
-			hcnt-offset = <35>;
+			hcnt-offset = <40>;
+			i2c-sda-hold-time-ns = <300>;
 		};
 
 		i3c1: i3c@40004000 {
