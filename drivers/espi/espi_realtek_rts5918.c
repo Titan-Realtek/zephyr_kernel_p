@@ -3028,14 +3028,16 @@ static void espi_mbox_isr(const struct device *dev)
 	struct espi_rts5918_data *espi_data = (struct espi_rts5918_data *)dev->data;
 	volatile struct mbox_reg *const mbox_reg = espi_config->mbox_reg;
 	struct espi_event evt = {ESPI_BUS_PERIPHERAL_NOTIFICATION, ESPI_PERIPHERAL_HOST_IO_PVT,
-		ESPIHUB_PVT_IO_MBI_INDEX};
+		ESPI_PERIPHERAL_NODATA};
+	struct rts5918_pvt_io_evt *pvt = (struct rts5918_pvt_io_evt *)&evt.evt_data;
 
 	// 261130 Jeff Mailbox HW IP Enable
 	/* clear first: a host STS write during the callback must not be lost */
 	mbox_reg->INTSTS = MBX_INTSTS_CLR_Msk;		// W1C
 
-	/* pass the STS value written by host to the upper layer */
-	evt.evt_data = mbox_reg->STS & MBX_STS_STS_Msk;
+	/* 261209: type = MBI_INDEX, STS written by host in the data byte */
+	pvt->type = ESPIHUB_PVT_IO_MBI_INDEX;
+	pvt->data = mbox_reg->STS & MBX_STS_STS_Msk;
 	espi_send_callbacks(&espi_data->callbacks, dev, evt);
 }
 
@@ -3222,6 +3224,9 @@ static void espi_rst_isr(const struct device *dev)
 		} else {
 			/* rst pin low go high trigger interrupt */
 			evt.evt_data = 0;
+#ifdef CONFIG_ESPI_MBOX
+			espi_mabox_setup(dev);
+#endif
 #ifdef CONFIG_ESPI_VWIRE_CHANNEL
 			//espi_vw_ch_setup(dev);
 			//espi_reg->ESPICFG = data->config_data;
