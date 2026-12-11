@@ -73,6 +73,7 @@
 #define PSA_WANT_ALG_SHA_256                    1
 #define PSA_WANT_ALG_SHA_384                    1
 #define PSA_WANT_ALG_SHA_512                    1
+#define PSA_WANT_ALG_SHA3_512                   1  /* NS sha_*(SHA3_512) -> psa_hash_*(PSA_ALG_SHA3_512); sha3.c runs on LALU SHA3 (CONFIG_ENABLE_LALU_SHA3) */
 //#define PSA_WANT_ALG_STREAM_CIPHER              1
 #define PSA_WANT_ALG_TLS12_PRF                  1
 #define PSA_WANT_ALG_TLS12_PSK_TO_MS            1

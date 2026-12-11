@@ -57,6 +57,7 @@ target_sources(tfm_psa_rot_partition_crypto
         crypto_key_management.c
         crypto_rng.c
         crypto_library.c
+        crypto_rtk_mldsa.c
         $<$<BOOL:${CRYPTO_TFM_BUILTIN_KEYS_DRIVER}>:psa_driver_api/tfm_builtin_key_loader.c>
 )
 
@@ -76,6 +77,8 @@ target_include_directories(tfm_psa_rot_partition_crypto
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         ${CMAKE_BINARY_DIR}/generated/secure_fw/partitions/crypto
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../../interface/include>
+        # crypto_rtk_mldsa.c -> LALU ML-DSA driver in the Realtek mbedcrypto fork
+        $<BUILD_INTERFACE:${MBEDCRYPTO_PATH}/library/lalu>
 )
 target_include_directories(tfm_partitions
     INTERFACE

@@ -76,7 +76,10 @@ enum tfm_crypto_group_id_t {
     TFM_CRYPTO_GROUP_ID_AEAD            = UINT8_C(6),
     TFM_CRYPTO_GROUP_ID_ASYM_SIGN       = UINT8_C(7),
     TFM_CRYPTO_GROUP_ID_ASYM_ENCRYPT    = UINT8_C(8),
-    TFM_CRYPTO_GROUP_ID_KEY_DERIVATION  = UINT8_C(9)
+    TFM_CRYPTO_GROUP_ID_KEY_DERIVATION  = UINT8_C(9),
+    /* Realtek: streaming Pure ML-DSA verify on the LALU PQC engine
+     * (11, not 10: 10 is reserved for the Realtek NSC/BOOTROM API group). */
+    TFM_CRYPTO_GROUP_ID_RTK_MLDSA       = UINT8_C(11)
 };
 
 /* Set of X macros describing each of the available PSA Crypto APIs */
@@ -163,6 +166,14 @@ enum tfm_crypto_group_id_t {
     X(TFM_CRYPTO_KEY_DERIVATION_OUTPUT_KEY)        \
     X(TFM_CRYPTO_KEY_DERIVATION_ABORT)
 
+/* Data travels by value in the iovecs (see psa/rtk_mldsa.h). */
+#define RTK_MLDSA_FUNCS                            \
+    X(TFM_CRYPTO_RTK_MLDSA_VERIFY_SETUP)           \
+    X(TFM_CRYPTO_RTK_MLDSA_VERIFY_SET_SIG)         \
+    X(TFM_CRYPTO_RTK_MLDSA_VERIFY_UPDATE)          \
+    X(TFM_CRYPTO_RTK_MLDSA_VERIFY_FINISH)          \
+    X(TFM_CRYPTO_RTK_MLDSA_VERIFY_ABORT)
+
 #define BASE__VALUE(x) ((uint16_t)((((uint16_t)(x)) << 8) & 0xFF00))
 
 /**
@@ -197,6 +208,8 @@ enum tfm_crypto_func_sid_t {
     ASYM_ENCRYPT_FUNCS
     BASE__KEY_DERIVATION = BASE__VALUE(TFM_CRYPTO_GROUP_ID_KEY_DERIVATION) - 1,
     KEY_DERIVATION_FUNCS
+    BASE__RTK_MLDSA      = BASE__VALUE(TFM_CRYPTO_GROUP_ID_RTK_MLDSA) - 1,
+    RTK_MLDSA_FUNCS
 #undef X
 };
 

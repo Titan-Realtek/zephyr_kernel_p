@@ -1690,3 +1690,77 @@ TFM_CRYPTO_API(void, psa_reset_key_attributes)(
 {
     memset(attributes, 0, sizeof(*attributes));
 }
+
+/* Realtek: streaming Pure ML-DSA verify, see psa/rtk_mldsa.h */
+#include "psa/rtk_mldsa.h"
+
+TFM_CRYPTO_API(psa_status_t, rtk_psa_mldsa_verify_setup)(uint32_t mode,
+                                                         const uint8_t *pk,
+                                                         size_t pk_len,
+                                                         const uint8_t *ctx,
+                                                         size_t ctx_len)
+{
+    struct tfm_crypto_pack_iovec iov = {
+        .function_id = TFM_CRYPTO_RTK_MLDSA_VERIFY_SETUP_SID,
+        .alg = mode,
+    };
+    psa_invec in_vec[] = {
+        {.base = &iov, .len = sizeof(struct tfm_crypto_pack_iovec)},
+        {.base = pk, .len = pk_len},
+        {.base = ctx, .len = ctx_len},
+    };
+
+    return API_DISPATCH_NO_OUTVEC(in_vec);
+}
+
+TFM_CRYPTO_API(psa_status_t, rtk_psa_mldsa_verify_set_sig)(const uint8_t *sig,
+                                                           size_t sig_len)
+{
+    struct tfm_crypto_pack_iovec iov = {
+        .function_id = TFM_CRYPTO_RTK_MLDSA_VERIFY_SET_SIG_SID,
+    };
+    psa_invec in_vec[] = {
+        {.base = &iov, .len = sizeof(struct tfm_crypto_pack_iovec)},
+        {.base = sig, .len = sig_len},
+    };
+
+    return API_DISPATCH_NO_OUTVEC(in_vec);
+}
+
+TFM_CRYPTO_API(psa_status_t, rtk_psa_mldsa_verify_update)(const uint8_t *msg,
+                                                          size_t msg_len)
+{
+    struct tfm_crypto_pack_iovec iov = {
+        .function_id = TFM_CRYPTO_RTK_MLDSA_VERIFY_UPDATE_SID,
+    };
+    psa_invec in_vec[] = {
+        {.base = &iov, .len = sizeof(struct tfm_crypto_pack_iovec)},
+        {.base = msg, .len = msg_len},
+    };
+
+    return API_DISPATCH_NO_OUTVEC(in_vec);
+}
+
+TFM_CRYPTO_API(psa_status_t, rtk_psa_mldsa_verify_finish)(void)
+{
+    struct tfm_crypto_pack_iovec iov = {
+        .function_id = TFM_CRYPTO_RTK_MLDSA_VERIFY_FINISH_SID,
+    };
+    psa_invec in_vec[] = {
+        {.base = &iov, .len = sizeof(struct tfm_crypto_pack_iovec)},
+    };
+
+    return API_DISPATCH_NO_OUTVEC(in_vec);
+}
+
+TFM_CRYPTO_API(psa_status_t, rtk_psa_mldsa_verify_abort)(void)
+{
+    struct tfm_crypto_pack_iovec iov = {
+        .function_id = TFM_CRYPTO_RTK_MLDSA_VERIFY_ABORT_SID,
+    };
+    psa_invec in_vec[] = {
+        {.base = &iov, .len = sizeof(struct tfm_crypto_pack_iovec)},
+    };
+
+    return API_DISPATCH_NO_OUTVEC(in_vec);
+}

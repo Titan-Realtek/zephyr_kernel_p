@@ -217,6 +217,13 @@ psa_status_t tfm_crypto_random_interface(psa_invec in_vec[],
 psa_status_t tfm_crypto_hash_interface(psa_invec in_vec[],
                                        psa_outvec out_vec[]);
 
+/**
+ * \brief Realtek streaming ML-DSA verify (TFM_CRYPTO_GROUP_ID_RTK_MLDSA),
+ *        see crypto_rtk_mldsa.c
+ */
+psa_status_t tfm_crypto_rtk_mldsa_interface(psa_invec in_vec[],
+                                            psa_outvec out_vec[]);
+
 #ifdef __cplusplus
 }
 #endif
