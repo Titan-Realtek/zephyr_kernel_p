@@ -30,15 +30,6 @@ LOG_MODULE_REGISTER(ps2_realtek_rts5918, CONFIG_PS2_LOG_LEVEL);
  */
 #define PS2_TRANSACTION_TIMEOUT K_MSEC(5)
 
-// 261202 Jeff PS2 HW inhibit (7148 datasheet)
-/*
- * W1C mask for all STS bits. 7148 reg_ps2.h defines it as 0x1FF (adds
- * bit8 ps2_rx_tds); 7088 header has no such define, so keep 0xFF there.
- */
-#ifndef PS2_STS_CLR_ALL
-#define PS2_STS_CLR_ALL             (0xFFU)
-#endif
-
 #ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 // #define GPIO_PS2_CLK *((uint32_t*)0x40230110)
 #define GPIO_PS2_CLK *((uint32_t*)(0x40230000 + 4*CONFIG_PS2_REALTEK_CLK_PIN))
@@ -132,7 +123,7 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
 	regs->STS |= PS2_STS_CLR_ALL;
 	/* Enable Start Of Transaction interrupt */
 	regs->INTEN |= BIT(PS2_INTEN_STRINTEN_Pos);
-#ifdef PS2_STS_RXTDS_Pos
+#ifdef CONFIG_SOC_RTS5918B
 	/* 7148: TDS may be masked by a held RX; STS clear above released it */
 	regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);
 #endif
@@ -203,7 +194,7 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 	/* Clear status bits */
 	/* 7148: this also clears rx_tds -> IP releases CLK (end of HW inhibit) */
     regs->STS |= PS2_STS_CLR_ALL;
-#ifdef PS2_STS_RXTDS_Pos
+#ifdef CONFIG_SOC_RTS5918B
 	// 261202 Jeff PS2 HW inhibit (7148 datasheet)
 	/* ISR masked TDS while holding; re-arm for the next byte */
 	NVIC_ClearPendingIRQ(config->irq_num);
@@ -278,7 +269,7 @@ static void ps2_rts5918_isr(const struct device *dev)
 		regs->INTEN &= ~BIT(PS2_INTEN_STRINTEN_Pos);
 
 		/* PS/2 End of Transaction */
-#ifdef PS2_STS_RXTDS_Pos
+#ifdef CONFIG_SOC_RTS5918B
 	// 261202 Jeff PS2 HW inhibit (7148 datasheet)
 	/*
 	 * 7148 splits transaction-done into bit1 tx_tds / bit8 rx_tds.
@@ -389,7 +380,7 @@ static void ps2_rts5918_isr(const struct device *dev)
 		 */
         // regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
         LOG_DBG("EOT");
-#endif /* PS2_STS_RXTDS_Pos */
+#endif /* CONFIG_SOC_RTS5918B */
     }
 	//NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
 }
