@@ -258,7 +258,9 @@
  * images (BL2 44K + S 180K + NS 448K, base 0x20000020, end at 0x200A8020):
  *   S  data: 0x200A8020 .. 0x200B5020 (52K)    [BL2 data overlaps here, transient]
  *   NS data: 0x200B5020 .. 0x200CF020 (104K)
- * All within the single 832K SRAM (0x20000000 .. 0x200D0000), ~4K headroom.
+ *   NS mbox: 0x200CF020 .. 0x200CF120 (0x100, flashtool mailbox, NS but not
+ *            linked by Zephyr; part of NS_DATA_SIZE, see region_defs.h)
+ * All within the single 832K SRAM (0x20000000 .. 0x200D0000), ~3.8K headroom.
  * Bases moved up 0x1000 vs the original map because BL2 grew 0xA000->0xB000;
  * NS data shrank 0x1B000->0x1A000 (region_defs.h) so the top stays at 0x200CF020.
  */
