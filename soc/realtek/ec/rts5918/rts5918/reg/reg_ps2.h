@@ -34,8 +34,10 @@ struct ps2_regs {
 #define PS2_STS_TXSTRTO_Pos         (5U)
 #define PS2_STS_TXTO_Pos            (6U)
 #define PS2_STS_RXTO_Pos            (7U)
-#define PS2_STS_RDS_Pos             (8U)
+// 261211 Jeff PS2: 7088 has no bit8, TX/RX share TDS (bit1)
 #define PS2_STS_CLR_ALL             (0xFFU)
+#define PS2_STS_DONE_Msk            BIT(PS2_STS_TDS_Pos)
+
 
 #define PS2_INTEN_STRINTEN_Pos      (0U)
 #define PS2_INTEN_TDSINTEN_Pos      (1U)

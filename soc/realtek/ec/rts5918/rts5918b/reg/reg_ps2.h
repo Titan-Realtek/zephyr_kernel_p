@@ -35,8 +35,11 @@ struct ps2_regs {
 #define PS2_STS_TXTO_Pos            (6U)
 #define PS2_STS_RXTO_Pos            (7U)
 // 261202 Jeff PS2 HW inhibit (7148 datasheet)
-#define PS2_STS_RXTDS_Pos           (8U)    /* 7148 new: RX transaction done (ps2_rx_tds), W1C */
+#define PS2_STS_RDS_Pos             (8U)    /* 7148 new: RX transaction done (ps2_rx_tds), W1C */
 #define PS2_STS_CLR_ALL             (0x1FFU) /* W1C all status bits [8:0] */
+/* 7148: TX done = bit1, RX done = bit8 (IP holds CLK low until rx_tds is cleared) */
+#define PS2_STS_DONE_Msk            (BIT(PS2_STS_TDS_Pos) | BIT(PS2_STS_RDS_Pos))
+
 
 #define PS2_INTEN_STRINTEN_Pos      (0U)
 #define PS2_INTEN_TDSINTEN_Pos      (1U)
