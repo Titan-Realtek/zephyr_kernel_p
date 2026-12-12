@@ -123,10 +123,6 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
 	regs->STS |= PS2_STS_CLR_ALL;
 	/* Enable Start Of Transaction interrupt */
 	regs->INTEN |= BIT(PS2_INTEN_STRINTEN_Pos);
-#ifdef CONFIG_SOC_RTS5918B
-	/* 7148: TDS may be masked by a held RX; STS clear above released it */
-	regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);
-#endif
 	/* Inhibit communication should last at least 100 micro-seconds */
 	k_busy_wait(100);
     /* set Tx data */
@@ -145,7 +141,7 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
 		goto timeout_invalid;
     }
 	/* Clear status bits */
-    // regs->STS |= 0xFF;
+    // regs->STS |= PS2_STS_CLR_ALL;
 
     k_sem_give(&data->lock);
 	// LOG_INF("ps2_rts5918_write: success[0x%02x]", value);
@@ -164,11 +160,10 @@ static int ps2_rts5918_inhibit_interface(const struct device *dev)
 	if (k_sem_take(&data->lock, K_MSEC(10)) != 0) {
 		return -EACCES;
 	}
-// HW Control CLK Low Inhibit PS/2 Jeff 26/11/20 
-// #ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
-// 	/* set clock low to prevent device send next byte */
-// 	GPIO_PS2_CLK = GPIO_OUTPUT_L;
-// #endif
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
+	/* set clock low to prevent device send next byte */
+	GPIO_PS2_CLK = GPIO_OUTPUT_L;
+#endif
     /* Reset all control */
 	regs->CTRL &= ~(1U << PS2_CTRL_EN_Pos);
     /* Clear status bits */
@@ -192,14 +187,7 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 	}
 
 	/* Clear status bits */
-	/* 7148: this also clears rx_tds -> IP releases CLK (end of HW inhibit) */
     regs->STS |= PS2_STS_CLR_ALL;
-#ifdef CONFIG_SOC_RTS5918B
-	// 261202 Jeff PS2 HW inhibit (7148 datasheet)
-	/* ISR masked TDS while holding; re-arm for the next byte */
-	NVIC_ClearPendingIRQ(config->irq_num);
-	regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
-#endif
 	/* Enable PS2 */
     regs->CTRL |= (1U << PS2_CTRL_EN_Pos);
 	/* set to default pin configure */
@@ -269,61 +257,9 @@ static void ps2_rts5918_isr(const struct device *dev)
 		regs->INTEN &= ~BIT(PS2_INTEN_STRINTEN_Pos);
 
 		/* PS/2 End of Transaction */
-#ifdef CONFIG_SOC_RTS5918B
-	// 261202 Jeff PS2 HW inhibit (7148 datasheet)
-	/*
-	 * 7148 splits transaction-done into bit1 tx_tds / bit8 rx_tds.
-	 * On RX done the IP holds CLK low (HW inhibit) until FW clears
-	 * rx_tds. rx_tds is cleared in enable_interface(), i.e. only after
-	 * the upper layer has processed the byte.
-	 * STS is W1C: use '=' (not '|=') so only the intended bits clear.
-	 */
-	// PS2_STS_TDS_Pos -> TX, PS2_STS_RXTDS_Pos -> RX
-	} else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos) ||
-		   IS_BIT_SET(regs->STS, PS2_STS_RXTDS_Pos)) {
-		// backup Status register 
-		ps2_sts = regs->STS;
-
-		if (IS_BIT_SET(ps2_sts, PS2_STS_TDS_Pos)) {
-			/* Tx is done: clear all except rx_tds (keep a pending RX held) */
-			regs->STS = PS2_STS_CLR_ALL & ~BIT(PS2_STS_RXTDS_Pos);
-			k_sem_give(&data->tx_sync_sem);
-			/* re-arm; a still-held rx_tds re-enters the ISR right away */
-			regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
-		} else {
-			/* Rx is done: IP holds CLK low (HW inhibit) while rx_tds = 1 */
-			ps2_callback_t callback = data->callback_isr;
-			bool hold = false;
-
-			if (ps2_rts5918_is_status_rx_error(ps2_sts) != 0) {
-				LOG_ERR("ps2 rx error");
-			} else if (callback != NULL) {
-				uint8_t data_in = regs->RXDAT;
-
-				/*
-				 * Keep rx_tds set so CLK stays low until the upper layer has
-				 * really consumed the byte and calls enable_interface()
-				 * (same release point as 7088 FW inhibit). rx_tds is level:
-				 * mask TDS int meanwhile or the ISR re-fires forever.
-				 */
-				regs->STS = PS2_STS_CLR_ALL & ~BIT(PS2_STS_RXTDS_Pos);
-				regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
-				hold = true;
-				callback(dev, data_in);
-			}
-
-			if (!hold) {
-				/* error / no consumer: nobody will call enable, release now */
-				regs->STS = PS2_STS_CLR_ALL;
-				regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
-			}
-		}
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
-		LOG_DBG("EOT");
-#else
     } else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos)) {
         regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
-
+		key = irq_lock();
 		/* backup Status register */
 		ps2_sts = regs->STS;
 		/* clear all status pending bit */
@@ -353,34 +289,23 @@ static void ps2_rts5918_isr(const struct device *dev)
 				// LOG_INF("Recv:0x%02x", data_in);
 				callback = data->callback_isr;
 				if (callback != NULL) {
-// HW Control CLK Low Inhibit PS/2 Jeff 26/11/20 
-// #ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
-// 					/* set clock low to prevent device send next byte */
-// 					GPIO_PS2_CLK = GPIO_OUTPUT_L;
-// #endif
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
+					/* set clock low to prevent device send next byte */
+					GPIO_PS2_CLK = GPIO_OUTPUT_L;
+#endif
 					callback(dev, data_in);
 				}
 			}else{
 				LOG_ERR("ps2 rx error");
 			}
 		}
-
-		key = irq_lock();
-		/* clear all status pending bit */
-		regs->STS |= 0xff;
-		/* Clear NVIC IRQ */
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
-		/* Enable STR and TDS Interrupt */
-		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
-		irq_unlock(key);		
-		// regs->STS |= 0xff;
+		// regs->STS |= PS2_STS_CLR_ALL;
         /*
 		 * Re-enable the Start Of Transaction interrupt when
 		 * the shift mechanism is reset
 		 */
         // regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
         LOG_DBG("EOT");
-#endif /* CONFIG_SOC_RTS5918B */
     }
 	//NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
 }
