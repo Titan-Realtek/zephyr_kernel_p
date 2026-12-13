@@ -55,7 +55,9 @@ struct ps2_rts5918_data {
 	struct k_sem tx_sync_sem;
 };
 
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 static uint32_t temp_cnt = 0;
+#endif
 
 static int ps2_rts5918_configure(const struct device *dev,
             ps2_callback_t callback_isr)
@@ -123,11 +125,17 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
 	regs->STS |= PS2_STS_CLR_ALL;
 	/* Enable Start Of Transaction interrupt */
 	regs->INTEN |= BIT(PS2_INTEN_STRINTEN_Pos);
+#ifdef CONFIG_SOC_RTS5918B
+	/* ISR may have closed TDS int on an RX right before this write */
+	regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);
+#endif
 	/* Inhibit communication should last at least 100 micro-seconds */
 	k_busy_wait(100);
     /* set Tx data */
     regs->TXDAT = value & PS2_TXDAT_DATA_Msk;
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 	temp_cnt = 1;
+#endif
     /* manual trigger for Tx mode */
     regs->CTRL |= (1U << PS2_CTRL_TXSTR_Pos);
 	k_busy_wait(15);
@@ -167,7 +175,11 @@ static int ps2_rts5918_inhibit_interface(const struct device *dev)
     /* Reset all control */
 	regs->CTRL &= ~(1U << PS2_CTRL_EN_Pos);
     /* Clear status bits */
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 	regs->STS |= PS2_STS_CLR_ALL;
+#else
+	regs->STS = PS2_STS_CLR_ALL & ~BIT(PS2_STS_RDS_Pos);
+#endif
 
 	NVIC_ClearPendingIRQ(config->irq_num);
 
@@ -188,6 +200,11 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 
 	/* Clear status bits */
     regs->STS |= PS2_STS_CLR_ALL;
+
+#ifndef CONFIG_PS2_REALTEK_FW_INHIBIT
+	regs->INTEN |= (BIT(PS2_INTEN_TDSINTEN_Pos));
+#endif
+
 	/* Enable PS2 */
     regs->CTRL |= (1U << PS2_CTRL_EN_Pos);
 	/* set to default pin configure */
@@ -198,27 +215,27 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 	return 0;
 }
 
-static int ps2_rts5918_is_rx_error(const struct device *dev)
-{
-    const struct ps2_rts5918_config * const config = dev->config;
-	volatile struct ps2_regs * const regs = config->regs;
-	uint8_t status;
+// static int ps2_rts5918_is_rx_error(const struct device *dev)
+// {
+//     const struct ps2_rts5918_config * const config = dev->config;
+// 	volatile struct ps2_regs * const regs = config->regs;
+// 	uint8_t status;
 
-	status = regs->STS & ( BIT(PS2_STS_RXTO_Pos) |      /* PS2 Receive Timeout */
-                           BIT(PS2_STS_STPERR_Pos) |    /* Stop Bit Error */
-                           BIT(PS2_STS_PRTERR_Pos) );   /* Parity Bit Error */
+// 	status = regs->STS & ( BIT(PS2_STS_RXTO_Pos) |      /* PS2 Receive Timeout */
+//                            BIT(PS2_STS_STPERR_Pos) |    /* Stop Bit Error */
+//                            BIT(PS2_STS_PRTERR_Pos) );   /* Parity Bit Error */
 
-	if (status) {
-		if (status & BIT(PS2_STS_RXTO_Pos))
-			LOG_ERR("PS2 Receive Timeout");
-		if (status & BIT(PS2_STS_STPERR_Pos))
-			LOG_ERR("Stop Bit Error");
-        if (status & BIT(PS2_STS_PRTERR_Pos))
-			LOG_ERR("Parity Bit Error");
-		return -EIO;
-	}
-    return 0;
-}
+// 	if (status) {
+// 		if (status & BIT(PS2_STS_RXTO_Pos))
+// 			LOG_ERR("PS2 Receive Timeout");
+// 		if (status & BIT(PS2_STS_STPERR_Pos))
+// 			LOG_ERR("Stop Bit Error");
+//         if (status & BIT(PS2_STS_PRTERR_Pos))
+// 			LOG_ERR("Parity Bit Error");
+// 		return -EIO;
+// 	}
+//     return 0;
+// }
 
 static int ps2_rts5918_is_status_rx_error(const uint32_t STS)
 {
@@ -239,6 +256,10 @@ static int ps2_rts5918_is_status_rx_error(const uint32_t STS)
     return 0;
 }
 
+/* Enter ISR Jeff
+1. Detect start bit
+2. End of Transaction Tx/Rx (1 byte)
+*/
 static void ps2_rts5918_isr(const struct device *dev)
 {
     const struct ps2_rts5918_config * const config = dev->config;
@@ -255,59 +276,69 @@ static void ps2_rts5918_isr(const struct device *dev)
 		 * first occurrence of an SOT interrupt.
 		 */
 		regs->INTEN &= ~BIT(PS2_INTEN_STRINTEN_Pos);
-
 		/* PS/2 End of Transaction */
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
     } else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos)) {
-        regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
-		key = irq_lock();
-		/* backup Status register */
-		ps2_sts = regs->STS;
-		/* clear all status pending bit */
-		regs->STS |= PS2_STS_CLR_ALL;
-		/* Clear NVIC IRQ */
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
-		/* Enable STR and TDS Interrupt */
-		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
+		regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
+		key = irq_lock(); // Disable CPU interrupt
+		ps2_sts = regs->STS; // backup Status register
+		regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
+		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
 		irq_unlock(key);
-
         /* Tx is done */
-		if (temp_cnt == 1) {
-		// if (IS_BIT_SET(regs->CTRL, PS2_CTRL_MDSEL_Pos)) {
-			/* Change the PS/2 module to receive mode */
-			// regs->CTRL &= ~BIT(PS2_CTRL_MDSEL_Pos);
-// #ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
-// 			/* set clock low to prevent device send next byte */
-// 			GPIO_PS2_CLK = GPIO_OUTPUT_L;
-// #endif
+		if (temp_cnt == 1) { // Write -> temp_cnt = 1
 			temp_cnt = 0;
 			k_sem_give(&data->tx_sync_sem);
 		} else {
-			// if (ps2_rts5918_is_rx_error(dev) == 0) {
 			if (ps2_rts5918_is_status_rx_error(ps2_sts) == 0) {
 				ps2_callback_t callback;
 				uint8_t data_in = regs->RXDAT;
 				// LOG_INF("Recv:0x%02x", data_in);
 				callback = data->callback_isr;
 				if (callback != NULL) {
-#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 					/* set clock low to prevent device send next byte */
 					GPIO_PS2_CLK = GPIO_OUTPUT_L;
-#endif
 					callback(dev, data_in);
 				}
 			}else{
 				LOG_ERR("ps2 rx error");
 			}
 		}
-		// regs->STS |= PS2_STS_CLR_ALL;
-        /*
-		 * Re-enable the Start Of Transaction interrupt when
-		 * the shift mechanism is reset
-		 */
-        // regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos));
         LOG_DBG("EOT");
     }
-	//NVIC_ClearPendingIRQ(DT_INST_IRQN(0));
+#else
+	} else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos) || IS_BIT_SET(regs->STS, PS2_STS_RDS_Pos)) {
+		regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
+		key = irq_lock(); // Disable CPU interrupt
+		ps2_sts = regs->STS; // backup Status register
+		regs->STS = PS2_STS_CLR_ALL & ~BIT(PS2_STS_RDS_Pos); // clear all status pending bit except bit 8
+		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos)); // Enable STR and Interrupt 
+		irq_unlock(key);
+
+		if (IS_BIT_SET(ps2_sts, PS2_STS_TDS_Pos)) { 
+			regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);
+			k_sem_give(&data->tx_sync_sem);
+		} else {
+			if (ps2_rts5918_is_status_rx_error(ps2_sts) == 0) {
+				ps2_callback_t callback;
+				uint8_t data_in = regs->RXDAT;
+				callback = data->callback_isr;
+				if (callback != NULL) {
+					callback(dev, data_in);
+				}
+			}else{
+				LOG_ERR("ps2 rx error");
+				/* no callback -> nobody calls enable_interface: release CLK here */
+				regs->STS = PS2_STS_CLR_ALL;                    /* clear bit8 -> IP releases CLK */
+				regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);     /* ready for next byte */
+			}
+		}
+        LOG_DBG("EOT");
+	}
+#endif
+        
 }
 
 static const struct ps2_driver_api ps2_rts5918_driver_api = {
