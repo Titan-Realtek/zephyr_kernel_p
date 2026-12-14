@@ -3410,13 +3410,12 @@ void taf_rx_thread(void)
 	const struct device *spic_dev = DEVICE_DT_GET(DT_NODELABEL(flash_controller));
 	while(1)
 	{
-		LOG_INF("get taf_msg queue!!!!");
         ret = k_msgq_get(&taf_rx_msgq, &taf_rx_data, K_FOREVER);
 		if(ret == 0) {
-			LOG_INF("start run taf_rx_thread thread");
 			const struct espi_rts5918_config *const espi_config = taf_rx_data.dev->config;
 			volatile struct espi_reg *const espi_reg = espi_config->espi_reg;
 			safs_flash_addr1 = taf_rx_data.addr;
+			LOG_INF("SAF Erase Flash: %08X", safs_flash_addr1 & (~0xFFF));
 			flash_rts5918_saf_erase_sector_handler(spic_dev, safs_flash_addr1 & (~0xFFF));
 			espi_reg->EFSTS = (ESPI_EFSTS_SAFERS);
 
