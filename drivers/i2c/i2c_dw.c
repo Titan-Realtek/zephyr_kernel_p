@@ -1077,6 +1077,12 @@ static int i2c_dw_set_slave_mode(const struct device *dev, uint8_t addr)
 	clear_bit_enable_en(reg_base);
 
 	ic_con.bits.master_mode = 0U;
+
+	/* In this application, we use 7-bit addressing 
+	 * mode only */
+	ic_con.bits.addr_master_10bit = 0U;
+	ic_con.bits.addr_slave_10bit = 0U;
+
 	ic_con.bits.slave_disable = 0U;
 	ic_con.bits.rx_fifo_full = 1U;
 	ic_con.bits.restart_en = 1U;
