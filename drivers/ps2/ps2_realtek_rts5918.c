@@ -36,6 +36,26 @@ LOG_MODULE_REGISTER(ps2_realtek_rts5918, CONFIG_PS2_LOG_LEVEL);
 #define GPIO_OUTPUT_L 0x10803
 #endif
 
+#ifdef CONFIG_SOC_RTS5918B
+/* 261214 Jeff debug: GPIO140 (UART0 TX) as toggle pin, n pulses */
+#define PS2_DBG_PIN  (*(volatile uint32_t *)(0x40230000 + 4 * 140))
+#define PS2_DBG_US   1                      /* high / low width in us */
+static inline void ps2_dbg_pulse(int n)
+{
+	PS2_DBG_PIN = 0x00000001;           /* GPIO output low */
+	k_busy_wait(PS2_DBG_US);
+	for (int i = 0; i < n; i++) {
+		PS2_DBG_PIN = 0x00020001;       /* high */
+		k_busy_wait(PS2_DBG_US);
+		PS2_DBG_PIN = 0x00000001;       /* low */
+		k_busy_wait(PS2_DBG_US);
+	}
+}
+#define PS2_DBG(n)   ps2_dbg_pulse(n)
+#else
+#define PS2_DBG(n)
+#endif
+
 typedef void (*ps2_rts5918_irq_init_fn_ptr)(void);
 struct ps2_rts5918_config {
     volatile struct ps2_regs * const regs;
@@ -80,6 +100,7 @@ static int ps2_rts5918_configure(const struct device *dev,
 	regs->CTRL |= (1U << PS2_CTRL_RST_Pos);
 	/* Clear status bits */
     regs->STS |= PS2_STS_CLR_ALL;
+	// PS2_DBG(6);                                   /* debug: configure (boot/resume) */
 	/* Enable PS2 */
     regs->CTRL |= (1U << PS2_CTRL_EN_Pos);
 
@@ -123,6 +144,7 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
     regs->CTRL |= (1U << PS2_CTRL_MDSEL_Pos);
 	/* clear staus */
 	regs->STS |= PS2_STS_CLR_ALL;
+	// PS2_DBG(4);                                   /* debug: TX start, bit8 cleared */
 	/* Enable Start Of Transaction interrupt */
 	regs->INTEN |= BIT(PS2_INTEN_STRINTEN_Pos);
 #ifdef CONFIG_SOC_RTS5918B
@@ -139,7 +161,7 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
     /* manual trigger for Tx mode */
     regs->CTRL |= (1U << PS2_CTRL_TXSTR_Pos);
 	k_busy_wait(15);
-#ifndef CONFIG_SOC_RTS5918B
+#ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
 	regs->CTRL &= ~BIT(PS2_CTRL_MDSEL_Pos);
 #endif
 	// LOG_INF("ps2_rts5913_write [0x%02x]", value);
@@ -202,6 +224,7 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 
 	/* Clear status bits */
     regs->STS |= PS2_STS_CLR_ALL;
+	// PS2_DBG(3);                                   /* debug: release CLK (enable) */
 
 #ifndef CONFIG_PS2_REALTEK_FW_INHIBIT
 	regs->INTEN |= (BIT(PS2_INTEN_TDSINTEN_Pos));
@@ -284,15 +307,26 @@ static void ps2_rts5918_isr(const struct device *dev)
 		regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
 		key = irq_lock(); // Disable CPU interrupt
 		ps2_sts = regs->STS; // backup Status register
+		/*Jeff debug 261214 Jeff debug 261214*/
+		// if (IS_BIT_SET(ps2_sts, PS2_STS_RDS_Pos)) {
+		// 	PS2_DBG(20);
+		// }
+		/*Jeff debug 261214 Jeff debug 261214*/
 		regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
 		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
 		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
 		irq_unlock(key);
         /* Tx is done */
 		if (temp_cnt == 1) { // Write -> temp_cnt = 1
+			// PS2_DBG(7);                               /* debug: TX done */
 			temp_cnt = 0;
 			k_sem_give(&data->tx_sync_sem);
 		} else {
+			/*Jeff debug 261214 Jeff debug 261214*/
+			// if (IS_BIT_SET(regs->CTRL, PS2_CTRL_MDSEL_Pos)) {
+			// 	PS2_DBG(50);              /* RX while MDSEL still 1 */
+			// }
+			/*Jeff debug 261214 Jeff debug 261214*/
 			if (ps2_rts5918_is_status_rx_error(ps2_sts) == 0) {
 				ps2_callback_t callback;
 				uint8_t data_in = regs->RXDAT;
@@ -301,10 +335,12 @@ static void ps2_rts5918_isr(const struct device *dev)
 				if (callback != NULL) {
 					/* set clock low to prevent device send next byte */
 					GPIO_PS2_CLK = GPIO_OUTPUT_L;
+					// PS2_DBG(8);                       /* debug: RX ok -> callback (CLK held by GPIO) */
 					callback(dev, data_in);
 				}
 			}else{
 				LOG_ERR("ps2 rx error");
+				// PS2_DBG(5);                           /* debug: RX error */
 			}
 		}
         LOG_DBG("EOT");
@@ -319,7 +355,8 @@ static void ps2_rts5918_isr(const struct device *dev)
 		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos)); // Enable STR and Interrupt 
 		irq_unlock(key);
 
-		if (IS_BIT_SET(ps2_sts, PS2_STS_TDS_Pos)) { 
+		if (IS_BIT_SET(ps2_sts, PS2_STS_TDS_Pos)) {
+			PS2_DBG(7);                               /* debug: TX done */
 			regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);
 			k_sem_give(&data->tx_sync_sem);
 		} else {
@@ -327,6 +364,7 @@ static void ps2_rts5918_isr(const struct device *dev)
 				ps2_callback_t callback;
 				uint8_t data_in = regs->RXDAT;
 				callback = data->callback_isr;
+				PS2_DBG(8);                           /* debug: RX ok -> callback (CLK held by HW) */
 				if (callback != NULL) {
 					callback(dev, data_in);
 				}
@@ -334,6 +372,7 @@ static void ps2_rts5918_isr(const struct device *dev)
 				LOG_ERR("ps2 rx error");
 				/* no callback -> nobody calls enable_interface: release CLK here */
 				regs->STS = PS2_STS_CLR_ALL;                    /* clear bit8 -> IP releases CLK */
+				PS2_DBG(5);                                     /* debug: RX error release */
 				regs->INTEN |= BIT(PS2_INTEN_TDSINTEN_Pos);     /* ready for next byte */
 			}
 		}

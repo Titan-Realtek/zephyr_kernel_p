@@ -21,7 +21,8 @@ config PS2_REALTEK_RTS5918
 # Note: a rts5918b build selects both SOC_RTS5918 and SOC_RTS5918B.
 config PS2_REALTEK_FW_INHIBIT
 	bool "Enable PS2 FW inhibit"
-	default y if SOC_RTS5918 && !SOC_RTS5918B
+	# 261214 Jeff: 7148 test chip raises bit1 (not rx_tds bit8) on RX -> use FW inhibit too
+	default y if SOC_RTS5918
 	default n
 	help
 	  FW drives the PS/2 CLK pin low via GPIO to inhibit the device.
