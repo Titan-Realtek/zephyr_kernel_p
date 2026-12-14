@@ -139,7 +139,9 @@ static int ps2_rts5918_write(const struct device *dev, uint8_t value)
     /* manual trigger for Tx mode */
     regs->CTRL |= (1U << PS2_CTRL_TXSTR_Pos);
 	k_busy_wait(15);
+#ifndef CONFIG_SOC_RTS5918B
 	regs->CTRL &= ~BIT(PS2_CTRL_MDSEL_Pos);
+#endif
 	// LOG_INF("ps2_rts5913_write [0x%02x]", value);
     // while((regs->STS & (1U << PS2_STS_TDS_Pos)) == 0); // wait until transfer done
     if (k_sem_take(&data->tx_sync_sem, PS2_TRANSACTION_TIMEOUT) != 0) {
