@@ -584,10 +584,17 @@ static void i2c_dw_isr(const struct device *port)
 				dw->state = I2C_DW_CMD_RECV;
 				if (slave_cb->read_requested) {
 					slave_cb->read_requested(dw->slave_cfg, &data);
-					i2c_dw_write_byte_non_blocking(port, data);
 				}
 				if (slave_cb->read_processed) {
+					extern uint32_t g_smb_length;
+					if(g_smb_length > 0) {
+						do {
 					slave_cb->read_processed(dw->slave_cfg, &data);
+							i2c_dw_write_byte_non_blocking(port, data);
+							g_smb_length--;
+						}
+						while(g_smb_length > 0);
+					}
 				}
 			}
 		}
