@@ -454,6 +454,9 @@ struct i2c_target_config {
 
 	/** Callback functions */
 	const struct i2c_target_callbacks *callbacks;
+
+	/** SMBus data length */
+	uint16_t smb_data_length;
 };
 
 /**
