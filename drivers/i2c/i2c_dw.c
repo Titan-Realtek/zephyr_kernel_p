@@ -589,7 +589,7 @@ static void i2c_dw_isr(const struct device *port)
 					extern uint32_t g_smb_length;
 					if(g_smb_length > 0) {
 						do {
-					slave_cb->read_processed(dw->slave_cfg, &data);
+							slave_cb->read_processed(dw->slave_cfg, &data);
 							i2c_dw_write_byte_non_blocking(port, data);
 							g_smb_length--;
 						}
@@ -598,6 +598,15 @@ static void i2c_dw_isr(const struct device *port)
 				}
 			}
 		}
+
+		if (intr_stat.bits.stop_det) {
+			read_clr_stop_det(reg_base);
+			dw->state = I2C_DW_STATE_READY;
+			if (slave_cb->stop) {
+				slave_cb->stop(dw->slave_cfg);
+			}
+		}
+		
 #endif
 	}
 
