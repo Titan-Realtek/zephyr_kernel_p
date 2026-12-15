@@ -31,6 +31,19 @@ set(PLATFORM_HAS_ISOLATION_L3_SUPPORT ON)
 # Valid for TFM_ISOLATION_LEVEL 1 only (check_config.cmake).
 set(PSA_FRAMEWORK_HAS_MM_IOVEC        ON               CACHE BOOL      "Enable MM-IOVEC")
 
+# Entropy from the PUFOTP TRNG (rtk_hardware_poll.c, CRYPTO_EXT_RNG=1 in
+# config_tfm_target.h) instead of the NV seed in ITS. crypto_nv_seed.c calls
+# psa_its_get/set, so it is dropped; together with the ITS-free crypto manifest
+# below this lets PS / ITS / Platform / Attestation be disabled (CS27 parity).
+set(PLATFORM_DEFAULT_NV_SEED          OFF              CACHE BOOL      "Use default NV seed implementation.")
+set(TFM_MBEDCRYPTO_PLATFORM_EXTRA_CONFIG_PATH
+    ${CMAKE_CURRENT_LIST_DIR}/mbedtls_extra_config.h
+    CACHE PATH "Config to append to standard Mbed Crypto config, used by platforms to cnfigure feature support")
+# Platform manifest list: crypto partition manifest without the ITS dependency.
+set(TFM_MANIFEST_LIST
+    ${CMAKE_CURRENT_LIST_DIR}/manifest/tfm_manifest_list.yaml
+    CACHE PATH "Platform specific Secure Partition manifests file" FORCE)
+
 set(MCUBOOT_USE_PSA_CRYPTO            ON               CACHE BOOL      "Enable the cryptographic abstraction layer to use PSA Crypto APIs")
 set(MCUBOOT_SIGNATURE_TYPE            "EC-P256"        CACHE STRING    "Algorithm to use for signature validation [RSA-2048, RSA-3072, EC-P256, EC-P384]")
 set(MCUBOOT_HW_KEY                    OFF              CACHE BOOL      "Whether to embed the entire public key in the image metadata instead of the hash only")

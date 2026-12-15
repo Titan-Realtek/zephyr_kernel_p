@@ -1,0 +1,39 @@
+#-------------------------------------------------------------------------------
+# Copyright (c) 2018-2022, Arm Limited. All rights reserved.
+# Copyright (c) 2026, Realtek. All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+#-------------------------------------------------------------------------------
+#
+# RTS5918 (real_m300) override of secure_fw/partitions/crypto/tfm_crypto.yaml.
+# Only difference: "dependencies" is empty. The crypto partition no longer
+# calls ITS because entropy comes from the PUFOTP TRNG (CRYPTO_NV_SEED=0 /
+# CRYPTO_EXT_RNG=1) and PSA persistent keys are disabled, so
+# TFM_PARTITION_INTERNAL_TRUSTED_STORAGE can be left out of the build.
+# Same approach as CS27 nuvoton_ec/npck6m9k/manifest/tfm_crypto.yaml.
+#
+
+{
+  "psa_framework_version": 1.1,
+  "name": "TFM_SP_CRYPTO",
+  "type": "PSA-ROT",
+  "priority": "NORMAL",
+  "model": "SFN",
+  "entry_init": "tfm_crypto_init",
+  "stack_size": "CRYPTO_STACK_SIZE",
+  "services" : [
+    {
+      "name": "TFM_CRYPTO",
+      "sid": "0x00000080",
+      "non_secure_clients": true,
+      "connection_based": false,
+      "stateless_handle": 1,
+      "version": 1,
+      "version_policy": "STRICT",
+      "mm_iovec": "enable"
+    },
+  ],
+  "dependencies": [
+  ]
+}

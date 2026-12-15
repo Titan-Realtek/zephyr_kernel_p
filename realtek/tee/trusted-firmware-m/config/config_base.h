@@ -103,6 +103,12 @@
 #define CRYPTO_NV_SEED                         1
 #endif
 
+/* Use external RNG (platform mbedtls_hardware_poll()) to provide entropy.
+ * Backported from TF-M 2.1.4 (config/profile/*.h). */
+#ifndef CRYPTO_EXT_RNG
+#define CRYPTO_EXT_RNG                         0
+#endif
+
 /*
  * Only enable multi-part operations in Hash, MAC, AEAD and symmetric ciphers,
  * to optimize memory footprint in resource-constrained devices.
