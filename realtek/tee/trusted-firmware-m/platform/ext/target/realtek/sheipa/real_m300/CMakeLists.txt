@@ -84,6 +84,8 @@ target_sources(platform_s
         $<$<AND:$<NOT:$<BOOL:${TFM_PARTITION_SLIH_TEST}>>,$<NOT:$<BOOL:${TFM_PARTITION_FLIH_TEST}>>>:${CMAKE_CURRENT_SOURCE_DIR}/native_drivers/timer_cmsdk/timer_cmsdk.c>
         $<$<OR:$<BOOL:${TFM_S_REG_TEST}>,$<BOOL:${TFM_NS_REG_TEST}>>:${CMAKE_CURRENT_SOURCE_DIR}/plat_test.c>
         $<$<BOOL:${TFM_PARTITION_PLATFORM}>:${CMAKE_CURRENT_SOURCE_DIR}/services/src/tfm_platform_system.c>
+        # PUFOTP TRNG entropy source (mbedtls_hardware_poll) replacing the NV seed.
+        $<$<NOT:$<BOOL:${PLATFORM_DEFAULT_NV_SEED}>>:${CMAKE_CURRENT_SOURCE_DIR}/rtk_hardware_poll.c>
 )
 
 target_sources(tfm_sprt

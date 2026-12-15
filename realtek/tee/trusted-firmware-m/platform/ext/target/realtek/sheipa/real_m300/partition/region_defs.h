@@ -49,16 +49,23 @@
 #define S_IMAGE_SECONDARY_PARTITION_OFFSET (FLASH_AREA_0_OFFSET)
 #endif /* !LINK_TO_SECONDARY_PARTITION */
 #else
-#define S_IMAGE_PRIMARY_PARTITION_OFFSET (0x0)
+/* No BL2: offsets are relative to SRAM 0x20000000 (S_IMAGE_LOAD_BASE /
+ * NS_ROM_ALIAS_BASE). The bootROM loads the RLTK image to 0x200003E0, so the
+ * raw S+NS image starts at 0x20000400: S vectors 0x20000400, NS at 0x20038000
+ * (unchanged from the BL2 layout). See flash_layout.h RTK_NOBL2_S_LOAD_OFFSET. */
+#define S_IMAGE_PRIMARY_PARTITION_OFFSET (RTK_NOBL2_S_LOAD_OFFSET)
 #endif /* BL2 */
 
-#ifndef LINK_TO_SECONDARY_PARTITION
+#ifndef BL2
+#define NS_IMAGE_PRIMARY_PARTITION_OFFSET (S_IMAGE_PRIMARY_PARTITION_OFFSET \
+                                           + FLASH_S_PARTITION_SIZE)
+#elif !defined(LINK_TO_SECONDARY_PARTITION)
 #define NS_IMAGE_PRIMARY_PARTITION_OFFSET (FLASH_AREA_0_OFFSET \
                                            + FLASH_S_PARTITION_SIZE)
 #else
 #define NS_IMAGE_PRIMARY_PARTITION_OFFSET (FLASH_AREA_2_OFFSET \
                                            + FLASH_S_PARTITION_SIZE)
-#endif /* !LINK_TO_SECONDARY_PARTITION */
+#endif /* !BL2 / !LINK_TO_SECONDARY_PARTITION */
 
 /* Boot partition structure if MCUBoot is used:
  * 0x0_0000 Bootloader header

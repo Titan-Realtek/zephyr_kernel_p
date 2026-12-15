@@ -60,7 +60,13 @@
  */
 
 /* Size of a Secure and of a Non-secure image */
+#ifdef BL2
 #define FLASH_S_PARTITION_SIZE          (0x2D000) /* S partition: 180 KB */
+#else
+/* No BL2: S takes the old BL2 + S space minus the 0x400 load offset,
+ * 0x20000400 .. 0x20037FFF (see RTK_NOBL2_S_LOAD_OFFSET). */
+#define FLASH_S_PARTITION_SIZE          (0x37C00) /* S partition: 223 KB */
+#endif /* BL2 */
 #define FLASH_NS_PARTITION_SIZE         (0x70000) /* NS partition: 448 KB */
 
 #if (FLASH_S_PARTITION_SIZE > FLASH_NS_PARTITION_SIZE)
@@ -90,11 +96,29 @@
  * swapping.
  */
 #define FLASH_AREA_BL2_OFFSET      (0x0)
+#ifdef BL2
 /* 0xB000 (44K): signed bl2.rts5918.bin = 0xA057 (raw 0x9F30 + RLTK hdr 0x20 +
  * ECDSA TLV) overran the old 0xA000 by 0x57 into the S slot. Grew BL2 by one
  * 0x1000 sector; the SRAM cost is reclaimed by trimming NS data 0x1B000->0x1A000
  * (see S/NS_RAM_ALIAS_BASE below and rts5918.dtsi sram0). */
 #define FLASH_AREA_BL2_SIZE        (0xB000)
+#else
+/*
+ * No BL2 (CS27-style boot): the bootROM verifies ONE RLTK image holding
+ * S + NS and loads it to SRAM, then jumps to the S vector table.
+ *
+ *   SRAM 0x200003E0  RLTK header (0x20, consumed by the bootROM)
+ *        0x20000400  TF-M S (vector table, 0x400 aligned for VTOR)
+ *        0x20038000  Zephyr NS (vector table)
+ *
+ * S therefore starts 0x400 into the old "BL2 + S" space and keeps the same
+ * end (0x20038000), so S grows by 0xAC00 and NS / data addresses do not move.
+ * merge_flash_bin.py builds the raw S+NS image with this layout and signs it
+ * with image_gen_w_sign.py -L 0x200003E0.
+ */
+#define RTK_NOBL2_S_LOAD_OFFSET    (0x400)
+#define FLASH_AREA_BL2_SIZE        (0x0)
+#endif /* BL2 */
 
 #if !defined(MCUBOOT_IMAGE_NUMBER) || (MCUBOOT_IMAGE_NUMBER == 1)
 /* Secure + Non-secure image primary slot */
@@ -162,10 +186,24 @@
 #define FLASH_ITS_AREA_SIZE             (0x4000)   /* 16 KB */
 
 /* OTP_definitions */
+#ifdef BL2
 #define FLASH_OTP_NV_COUNTERS_AREA_OFFSET (FLASH_ITS_AREA_OFFSET + \
                                            FLASH_ITS_AREA_SIZE)
+#else
+/*
+ * No BL2: FLASH_S_PARTITION_SIZE is 0x37C00 (not sector aligned), so the
+ * derived chain above would put this area at 0x1C8800 and its erase in
+ * tfm_plat_otp_init() is rejected (EraseSector needs 4K alignment) -> SPM init
+ * fails right after "Booting TF-M". Pin it to the BL2-era location instead:
+ * sector aligned and already provisioned on existing boards (SPI 0x12BA000).
+ */
+#define FLASH_OTP_NV_COUNTERS_AREA_OFFSET (0x1BE000)
+#endif /* BL2 */
 #define FLASH_OTP_NV_COUNTERS_AREA_SIZE   (FLASH_AREA_IMAGE_SECTOR_SIZE * 2)
 #define FLASH_OTP_NV_COUNTERS_SECTOR_SIZE FLASH_AREA_IMAGE_SECTOR_SIZE
+#if ((FLASH_OTP_NV_COUNTERS_AREA_OFFSET) % (FLASH_AREA_IMAGE_SECTOR_SIZE)) != 0
+#error "OTP/NV counters flash area must be sector aligned (it is erased at boot)"
+#endif
 
 /* Offset and size definition in flash area used by assemble.py */
 #define SECURE_IMAGE_OFFSET             (0x0)
