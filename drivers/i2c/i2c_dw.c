@@ -606,6 +606,8 @@ static void i2c_dw_isr(const struct device *port)
 			}
 		}
 		
+		const struct i2c_dw_rom_config *const rom = port->config;
+		NVIC_ClearPendingIRQ(rom->irqnumber);		
 #endif
 	}
 
