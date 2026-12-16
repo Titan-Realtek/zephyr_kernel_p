@@ -305,17 +305,17 @@ static void ps2_rts5918_isr(const struct device *dev)
 #ifdef CONFIG_PS2_REALTEK_FW_INHIBIT
     } else if (IS_BIT_SET(regs->STS, PS2_STS_TDS_Pos)) {
 		regs->INTEN &= ~BIT(PS2_INTEN_TDSINTEN_Pos);
-		key = irq_lock(); // Disable CPU interrupt
+		//key = irq_lock(); // Disable CPU interrupt
 		ps2_sts = regs->STS; // backup Status register
 		/*Jeff debug 261214 Jeff debug 261214*/
 		// if (IS_BIT_SET(ps2_sts, PS2_STS_RDS_Pos)) {
 		// 	PS2_DBG(20);
 		// }
 		/*Jeff debug 261214 Jeff debug 261214*/
-		regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
-		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
-		irq_unlock(key);
+		//regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
+		//NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+		//regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
+		//irq_unlock(key);
         /* Tx is done */
 		if (temp_cnt == 1) { // Write -> temp_cnt = 1
 			// PS2_DBG(7);                               /* debug: TX done */
@@ -334,7 +334,7 @@ static void ps2_rts5918_isr(const struct device *dev)
 				callback = data->callback_isr;
 				if (callback != NULL) {
 					/* set clock low to prevent device send next byte */
-					GPIO_PS2_CLK = GPIO_OUTPUT_L;
+					//GPIO_PS2_CLK = GPIO_OUTPUT_L;
 					// PS2_DBG(8);                       /* debug: RX ok -> callback (CLK held by GPIO) */
 					callback(dev, data_in);
 				}
@@ -343,6 +343,11 @@ static void ps2_rts5918_isr(const struct device *dev)
 				// PS2_DBG(5);                           /* debug: RX error */
 			}
 		}
+		key = irq_lock(); // Disable CPU interrupt
+		regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
+		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
+		irq_unlock(key);		
         LOG_DBG("EOT");
     }
 #else
