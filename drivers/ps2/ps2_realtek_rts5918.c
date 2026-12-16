@@ -217,13 +217,16 @@ static int ps2_rts5918_enable_interface(const struct device *dev)
 	const struct ps2_rts5918_config * const config = dev->config;
 	struct ps2_rts5918_data * const data = dev->data;
 	volatile struct ps2_regs * const regs = config->regs;
-
+	int key;
     if (k_sem_take(&data->lock, K_MSEC(10)) != 0) {
 		return -EACCES;
 	}
-
+	key = irq_lock();
 	/* Clear status bits */
     regs->STS |= PS2_STS_CLR_ALL;
+	NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+	NVIC_EnableIRQ(DT_INST_IRQN(0));
+	irq_unlock(key);
 	// PS2_DBG(3);                                   /* debug: release CLK (enable) */
 
 #ifndef CONFIG_PS2_REALTEK_FW_INHIBIT
@@ -320,6 +323,11 @@ static void ps2_rts5918_isr(const struct device *dev)
 		if (temp_cnt == 1) { // Write -> temp_cnt = 1
 			// PS2_DBG(7);                               /* debug: TX done */
 			temp_cnt = 0;
+			key = irq_lock(); // Disable CPU interrupt
+			regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
+			NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+			regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
+			irq_unlock(key);				
 			k_sem_give(&data->tx_sync_sem);
 		} else {
 			/*Jeff debug 261214 Jeff debug 261214*/
@@ -337,17 +345,23 @@ static void ps2_rts5918_isr(const struct device *dev)
 					//GPIO_PS2_CLK = GPIO_OUTPUT_L;
 					// PS2_DBG(8);                       /* debug: RX ok -> callback (CLK held by GPIO) */
 					callback(dev, data_in);
+					key = irq_lock(); // Disable CPU interrupt				
+					regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
+					NVIC_DisableIRQ(DT_INST_IRQN(0));
+					NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ
+					irq_unlock(key);						
 				}
 			}else{
 				LOG_ERR("ps2 rx error");
+				key = irq_lock(); // Disable CPU interrupt
+				regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
+				NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
+				regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
+				irq_unlock(key);					
 				// PS2_DBG(5);                           /* debug: RX error */
-			}
+			}	
 		}
-		key = irq_lock(); // Disable CPU interrupt
-		regs->STS |= PS2_STS_CLR_ALL; // clear all status pending bit
-		NVIC_ClearPendingIRQ(DT_INST_IRQN(0)); // Clear NVIC IRQ 
-		regs->INTEN |= (BIT(PS2_INTEN_STRINTEN_Pos) | BIT(PS2_INTEN_TDSINTEN_Pos)); // Enable STR and TDS Interrupt 
-		irq_unlock(key);		
+	
         LOG_DBG("EOT");
     }
 #else
