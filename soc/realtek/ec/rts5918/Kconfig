@@ -31,6 +31,12 @@ config RTS5918_DEBUG_SWJ
 	help
 	  Enables the serial wire JTAG connection on the RTS5918 EC.
 
+config SOC_RTS5918_FORCE_KBM_DEBUG
+	bool "Force enable KBM Debug"
+	default n
+	help
+	  Enables the keyboard matrix debug feature on the RTS5918 EC.
+
 config SOC_RTS5918_ULPM
 	bool "Realtek RTS5918 ULPM (Ultra Low Power Mode)"
 	default y
