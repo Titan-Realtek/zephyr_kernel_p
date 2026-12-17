@@ -21,6 +21,7 @@
 LOG_MODULE_REGISTER(flash_rts5918);
 
 #include <zephyr/device.h>
+#include <zephyr/devicetree.h>
 #include <zephyr/drivers/flash.h>
 #ifdef CONFIG_FLASH_EX_OP_ENABLED
 #include <zephyr/drivers/flash/rts5918_flash_api.h>
@@ -33,6 +34,9 @@ LOG_MODULE_REGISTER(flash_rts5918);
 
 #include "spi_nor.h"
 #include "reg/reg_spic.h"
+
+#define SPIC0_BASE DT_REG_ADDR(DT_NODELABEL(flash_controller))
+#define GPIO_BASE DT_REG_ADDR(DT_NODELABEL(pinctrl))
 
 #define FLASH_CMD_RDSFDP         0x5A /* Read SFDP */
 #define FLASH_CMD_EX4B           0xE9 /* Exit 4-byte mode */
@@ -281,8 +285,8 @@ static inline void spic_automode(const struct device *dev)
 {
 	const struct flash_rts5918_dev_config *config = dev->config;
 	volatile struct reg_spic_reg *spic_reg = config->regs;
-	*(volatile uint32_t *)(0x402301e4) = 0x0ul;
-	*(volatile uint32_t *)(0x402301e8) = 0x102ul;
+	*(volatile uint32_t *)(GPIO_BASE + 4 * 121) = 0x0ul;
+	*(volatile uint32_t *)(GPIO_BASE + 4 * 122) = 0x102ul;
 	spic_reg->CTRL0 &= ~SPIC_CTRL0_USERMD;
 }
 
@@ -825,7 +829,7 @@ static int flash_erase_sector(const struct device *dev, uint32_t address, uint8_
 
 err_exit:
 	flash_write_disable(dev);
-	if (type == THREEBYTEERASE && ((uintptr_t)spic_reg == 0x40000000)) {
+	if (type == THREEBYTEERASE && ((uintptr_t)spic_reg == SPIC0_BASE)) {
 		config_command(command, SPI_NOR_CMD_4BA, 0, 0, 0);
 		(void)spic_write(dev, command, NULL, &len);
 
@@ -1718,7 +1722,7 @@ static int flash_rts5918_init(const struct device *dev)
 	// }
 
 	/* SPIC for external flash (BIOS) */
-	if ((uintptr_t)spic_reg == 0x40000000) {
+	if ((uintptr_t)spic_reg == SPIC0_BASE) {
 		/* Set 4-byte mode to CS1 flash */
 		ret = flash_enter_4byte(dev);
 		printk("flash_enter_4byte!\r\n");
@@ -1728,8 +1732,8 @@ static int flash_rts5918_init(const struct device *dev)
 		}
 
 		/* Set 4-byte mode to CS1 flash */
-		*(volatile uint32_t *)(0x402301e4) = 0x102ul;
-		*(volatile uint32_t *)(0x402301e8) = 0x0ul;
+		*(volatile uint32_t *)(GPIO_BASE + 4 * 121) = 0x102ul;
+		*(volatile uint32_t *)(GPIO_BASE + 4 * 122) = 0x0ul;
 
 		ret = flash_enter_4byte(dev);
 		printk("flash_enter_4byte!\r\n");
@@ -1739,8 +1743,8 @@ static int flash_rts5918_init(const struct device *dev)
 		}
 
 		/* Switch back to default CS0 */
-		*(volatile uint32_t *)(0x402301e4) = 0x0ul;
-		*(volatile uint32_t *)(0x402301e8) = 0x102ul;
+		*(volatile uint32_t *)(GPIO_BASE + 4 * 121) = 0x0ul;
+		*(volatile uint32_t *)(GPIO_BASE + 4 * 122) = 0x102ul;
 
 		/* Configure SPIC in Quad Read/Program mode */
 		spic_reg->VALIDCMD |= SPIC_AUTO_VALIDCMD_RD_QUAD_O | SPIC_AUTO_VALIDCMD_WR_QUAD_I |
