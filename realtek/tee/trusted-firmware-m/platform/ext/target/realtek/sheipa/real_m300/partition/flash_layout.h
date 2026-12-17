@@ -67,7 +67,10 @@
  * 0x20000400 .. 0x20037FFF (see RTK_NOBL2_S_LOAD_OFFSET). */
 #define FLASH_S_PARTITION_SIZE          (0x37C00) /* S partition: 223 KB */
 #endif /* BL2 */
-#define FLASH_NS_PARTITION_SIZE         (0x70000) /* NS partition: 448 KB */
+/* NS partition: 576 KB (1280K SRAM, rts5918b): 0x20038000 .. 0x200C8000.
+ * The z-udc-broker feature set (libspdm + TFLite Micro) needs ~494 KB; the
+ * board dts carves the top 32K out as bios_val_buf. */
+#define FLASH_NS_PARTITION_SIZE         (0x90000)
 
 #if (FLASH_S_PARTITION_SIZE > FLASH_NS_PARTITION_SIZE)
 #define FLASH_MAX_PARTITION_SIZE FLASH_S_PARTITION_SIZE
@@ -293,19 +296,22 @@
 #define NS_ROM_ALIAS_BASE (0x20000000)
 
 /* RW data lives in the SAME physical SRAM, stacked ABOVE the loaded code
- * images (BL2 44K + S 180K + NS 448K, base 0x20000020, end at 0x200A8020):
- *   S  data: 0x200A8020 .. 0x200B5020 (52K)    [BL2 data overlaps here, transient]
- *   NS data: 0x200B5020 .. 0x200CF020 (104K)
- *   NS mbox: 0x200CF020 .. 0x200CF120 (0x100, flashtool mailbox, NS but not
- *            linked by Zephyr; part of NS_DATA_SIZE, see region_defs.h)
- * All within the single 832K SRAM (0x20000000 .. 0x200D0000), ~3.8K headroom.
- * Bases moved up 0x1000 vs the original map because BL2 grew 0xA000->0xB000;
- * NS data shrank 0x1B000->0x1A000 (region_defs.h) so the top stays at 0x200CF020.
+ * images. 1280K SRAM map (rts5918b), no BL2:
+ *   RLTK hdr: 0x200003E0 .. 0x20000400
+ *   S  code : 0x20000400 .. 0x20038000 (223K)
+ *   NS code : 0x20038000 .. 0x200C8000 (576K, top 32K = bios_val_buf)
+ *   S  data : 0x200C8020 .. 0x200D5020 (52K)
+ *   NS data : 0x200D5020 .. 0x20115020 (256K, Zephyr sram0)
+ *   NS free : 0x20115020 .. 0x2013FF00 (~171K, SAU NS, not linked)
+ *   NS mbox : 0x2013FF00 .. 0x20140000 (0x100, flashtool mailbox)
+ *   (NS free + NS mbox are part of NS_DATA_SIZE, see region_defs.h)
+ * (832K map, rts5918: S data 0x200A8020, NS data 0x200B5020 + 0x1A000; no
+ * longer supported.)
  */
-#define S_RAM_ALIAS_BASE  (0x200A8020)
-#define NS_RAM_ALIAS_BASE (0x200B5020)
+#define S_RAM_ALIAS_BASE  (0x200C8020)
+#define NS_RAM_ALIAS_BASE (0x200D5020)
 
 #define TOTAL_ROM_SIZE FLASH_TOTAL_SIZE
-#define TOTAL_RAM_SIZE (0xD0000)      /* 832 KB physical SRAM */
+#define TOTAL_RAM_SIZE (0x140000)     /* 1280 KB SRAM (rts5918b) */
 
 #endif /* __FLASH_LAYOUT_H__ */

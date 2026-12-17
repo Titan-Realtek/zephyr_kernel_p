@@ -39,13 +39,26 @@
 		};
 	};
 
-	flash0: flash@20000400 {
-		reg = <0x20000400 0x6FC00>;
+	/* TF-M 1280K single-SRAM map, no BL2 (see TF-M real_m300 flash_layout.h /
+	 * region_defs.h; the bootROM loads one RLTK image of S + NS):
+	 *   RLTK hdr  0x200003E0 .. 0x20000400
+	 *   S   code  0x20000400 .. 0x20038000 (223K)
+	 *   NS  code  0x20038000 .. 0x200C8000 (576K)  <- flash0 (this image)
+	 *   S   data  0x200C8020 .. 0x200D5020 (52K)
+	 *   NS  data  0x200D5020 .. 0x20115020 (256K)  <- sram0
+	 *   NS  mbox  0x2013FF00 .. 0x20140000 (flashtool mailbox, see flashtool.c)
+	 * flash0 = NS_PARTITION_START (region_defs.h) = NS vector table
+	 * (CONFIG_ROM_START_OFFSET=0), size = FLASH_NS_PARTITION_SIZE.
+	 * sram0 = NS_DATA_START, first 256K of NS_DATA_SIZE (the SAU NS data
+	 * region runs on to 0x20140000 so the mailbox above is Non-secure).
+	 */
+	flash0: flash@20038000 {
+		reg = <0x20038000 0x90000>;
 	};
 
-	sram0: memory@20070000 {
+	sram0: memory@200d5020 {
 		compatible = "mmio-sram";
-		reg = <0x20070000 0x2FF00>;
+		reg = <0x200D5020 0x40000>;
 	};
 
 	clocks {

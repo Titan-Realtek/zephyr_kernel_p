@@ -142,15 +142,18 @@
 #define DEV_APIS_TEST_NVMEM_REGION_SIZE  0x400
 #define NS_DATA_SIZE    (0x1B000 - DEV_APIS_TEST_NVMEM_REGION_SIZE)
 #else
-/* 104 KB for the Zephyr NS image (dts sram0 = 0x200B5020 + 0x1A000) plus a
- * trailing 0x100 that the NS image does NOT link into: it is the ECFW
- * flashtool boot mailbox (SRAM2_BASE = 0x200CF020 in
- * boards/realtek/rts5918_osprey/flashtool/src/flashtool.c), shared with the
- * PC-side flashing tool. It has to be inside this SAU NS region, otherwise the
- * NS flashtool thread SecureFaults on it. 0x200B5020 + 0x1A100 = 0x200CF120
- * (32-byte aligned for SAU), still below the 832K SRAM end 0x200D0000.
+/* NS data runs from NS_DATA_START up to the 1280K SRAM end 0x20140000.
+ * The Zephyr NS image only links into the first 256 KB (rts5918b.dtsi
+ * sram0 = 0x200D5020 + 0x40000). The rest is unlinked but still SAU
+ * Non-secure, because its top 0x100 (0x2013FF00) is the ECFW flashtool boot
+ * mailbox (SRAM2_BASE in boards/realtek/rts5918_osprey/flashtool/src/
+ * flashtool.c), shared with the PC-side flashing tool at the same address as
+ * the pre-TF-M 1280K layout. It has to be inside this SAU NS region, otherwise
+ * the NS flashtool thread SecureFaults on it (seen on the 832K map). There is
+ * no spare SAU region for a separate mailbox window (8 of 8 used without BL2).
+ * 0x200D5020 + 0x6AFE0 = 0x20140000 (32-byte aligned for SAU).
  */
-#define NS_DATA_SIZE    (0x1A000 + 0x100)
+#define NS_DATA_SIZE    (0x6AFE0)
 #endif
 #define NS_DATA_LIMIT   (NS_DATA_START + NS_DATA_SIZE - 1)
 
