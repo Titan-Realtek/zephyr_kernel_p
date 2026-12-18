@@ -898,24 +898,28 @@
 		pinmux = <REALTEK_RTS5918_PINMUX(78, FUNC1)>;
 		input-enable;
 		input-schmitt-enable;
+		voltage-1v8-enable;
 	};
 	/omit-if-no-ref/ i2c01_clka_gpio078_pin_sel: i2c01_clka_gpio078_pin_sel {
 			pinmux = <REALTEK_RTS5918_PINMUX(
 				REALTEK_RTS5918_PIN_SEL(IXC_INPUT, BIT_LENGTH_1, 0, 0), 0)>;
 			input-enable;
 			input-schmitt-enable;
+			voltage-1v8-enable;
 	};
 	/omit-if-no-ref/ i2c01_dataa_gpio077: i2c01_dataa_gpio077
 	{
 		pinmux = <REALTEK_RTS5918_PINMUX(77, FUNC1)>;
 		input-enable;
 		input-schmitt-enable;
+		voltage-1v8-enable;
 	};
 	/omit-if-no-ref/ i2c01_dataa_gpio077_pin_sel: i2c01_dataa_gpio077_pin_sel {
 			pinmux = <REALTEK_RTS5918_PINMUX(
 				REALTEK_RTS5918_PIN_SEL(IXC_INPUT, BIT_LENGTH_1, 0, 1), 0)>;
 			input-enable;
 			input-schmitt-enable;
+			voltage-1v8-enable;
 	};
 	/omit-if-no-ref/ i2c01_clkb_gpio104: i2c01_clkb_gpio104
 	{
