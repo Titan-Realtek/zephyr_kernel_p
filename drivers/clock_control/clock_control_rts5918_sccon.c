@@ -881,6 +881,8 @@ static int rts5918_periph_clock_control(const struct device *dev, clock_control_
 					break;
 				case RTS5918_RTC_PWR:
 					sys_reg->APBCLK1 |= SYSTEM_APBCLK1__RTC_Msk;
+					/* RTK: RTC core clock lives in VBAT domain (same as WDT) */
+					sys_reg->VBATIPCLK |= SYSTEM_VBATIPCLK__RTCPWR_Msk;
 					break;
 				case RTS5918_SPIS_PWR:
 					sys_reg->APBCLK1 |= SYSTEM_APBCLK1__SPIS_Msk;
