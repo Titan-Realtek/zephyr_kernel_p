@@ -1379,7 +1379,29 @@ typedef struct {                                /*!< (@ 0x40100000) SYSTEM Struc
             uint32_t            : 30;
     } SYSPERCTRL_b;
   } ;
-  volatile const uint32_t  RESERVED5[235];
+  volatile const uint32_t RESERVED5[38];
+
+	union {
+		volatile uint32_t LCTANKREG; /*!< (@ 0x0000020C) LC TANK ANALOG REGISTER */
+
+		struct {
+			volatile uint32_t VSEL_LDO_LC: 3;       /*!< [2..0]   LDO LC voltage select */
+			volatile uint32_t OSC: 9;               /*!< [11..3]  LC OSC divider select */
+			volatile uint32_t LC_EN: 1;             /*!< [12..12] LC enable             */
+			volatile uint32_t GM_OPTION: 2;         /*!< [14..13] GM option             */
+			volatile uint32_t LC_TSEL: 2;           /*!< [16..15] LC TSEL               */
+			volatile uint32_t LC_EMBOSC_SEL_CAP: 3; /*!< [19..17] LC EMBOSC SEL CAP */
+			volatile uint32_t LC_EMBOSC_ISEL: 1;    /*!< [20..20] LC EMBOSC ISEL    */
+			volatile uint32_t LC_EMBOSC_F_SEL: 7;   /*!< [27..21] LC EMBOSC F SEL   */
+			volatile uint32_t CK2P2M_RCLC_SEL: 1;   /*!< [28..28] CK2P2M RCLC SEL  */
+			volatile uint32_t POW_LC: 1;            /*!< [29..29] Power LC            */
+			volatile uint32_t POW_RC: 1;            /*!< [30..30] Power RC            */
+			volatile uint32_t POW_PLL2: 1; /*!< [31..31] Power PLL2 (scan mode dft wrapper
+						       output) */
+		} LCTANKREG_b;
+	};
+
+	volatile const uint32_t RESERVED5B[196];
 
   union {
     volatile uint32_t GPIOWUE;                     /*!< (@ 0x00000520) GPIO WAKE UP ENABLE REGISTER                               */
