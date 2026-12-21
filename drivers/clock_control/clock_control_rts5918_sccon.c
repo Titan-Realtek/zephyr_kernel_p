@@ -994,6 +994,10 @@ static int rts5918_clock_control_init(const struct device *dev)
     sys_reg->LDO2WR_b._RC32KWR = 1;
     sys_reg->LDO2WR_b._RC32KWR = 0;
 
+	sys_reg->RC32KCTRL &= 0x7fffffff;
+    sys_reg->LDO2WR = 0x1F;
+    sys_reg->LDO2WR = 0x0;
+
 	return 0;
 }
 
