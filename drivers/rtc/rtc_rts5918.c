@@ -77,6 +77,9 @@ static void rtc_rts5918_reset_rtc_time(const struct device *dev)
 	rtc_regs->MONTH = BIT(0);
 	rtc_regs->YEAR = 0;
 	rtc_regs->WEEK &= ~RTC_WEEK_NUM_Msk;
+	/* RTK: leave set mode so the RTC keeps counting (same as rtc_rts5918_set_time) */
+	k_busy_wait(1000);
+	rtc_regs->CTRL1 &= ~RTC_CTRL1_SETMODE_Msk;
 }
 
 static int rtc_rts5918_set_time(const struct device *dev, const struct rtc_time *timeptr)
