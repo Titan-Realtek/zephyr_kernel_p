@@ -647,7 +647,7 @@ static void i3c_realtek_hal_callback(rtk_i3c_callback_args *const args)
 			i3c_realtek_arm_rx(data);
 		}
 
-#ifdef CONFIG_BOARD_RTS5918_OSPREY
+#if 0 //def CONFIG_BOARD_RTS5918_OSPREY
 		extern uint8_t* _i3c_buf;
 		extern uint8_t _i3c_len;
 
@@ -1335,7 +1335,7 @@ static int i3c_realtek_init(const struct device *dev)
 
 	return 0;
 }
- 
+
 /**
  * @brief Phase 2 — full I3C hardware initialisation.
  *
