@@ -8,3 +8,10 @@ config INPUT_REALTEK_RTS5918_KBD
 	select INPUT_KBD_MATRIX
 	help
 	  This option enables the REALTEK keyboard scan driver.
+
+config INPUT_REALTEK_RTS5918_PWRBTN
+	bool "RealTek RTS5918 power button driver"
+	default y
+	depends on DT_HAS_REALTEK_RTS5918_PWRBTN_ENABLED
+	help
+	  This option enables the REALTEK power button driver.
