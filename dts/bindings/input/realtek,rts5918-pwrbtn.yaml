@@ -1,0 +1,29 @@
+# Copyright (c) 2027 Realtek Semiconductor Corp. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+description: REALTEK rts5918 Power Button controller
+
+compatible: "realtek,rts5918-pwrbtn"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  interrupts:
+    required: true
+
+  interrupt-names:
+    required: false
+
+  pinctrl-0:
+    required: false
+
+  pinctrl-names:
+    required: false
+
+  pinmux-sel:
+    type: int
+    required: true
+    description: Pinmux selection value for power button
