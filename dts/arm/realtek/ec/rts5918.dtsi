@@ -900,6 +900,19 @@
 			status = "disabled";
 		};
 
+		pwrbtn0: pwrbtn@40253d00 {
+			compatible = "realtek,rts5918-pwrbtn";
+			reg = <0x40253D00 0x18>;
+			clocks = <&sccon RTS5918_CLK_APB RTS5918_PWRBTN0_PWR>;
+			interrupts = <147 1>, <112 1>;
+			interrupt-names = "press", "timeout";
+			interrupt-parent = <&nvic>;
+			pinmux-sel = <2>;
+			pinctrl-0 = <&pwrbtn0_gpio135>;
+			pinctrl-names = "default";
+			status = "okay";
+		};
+
 		pinctrl: pin-controller@40230000 {
 			compatible = "realtek,rts5918-pinctrl";
 			#address-cells = <1>;

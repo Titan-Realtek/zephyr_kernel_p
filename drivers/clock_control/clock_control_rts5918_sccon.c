@@ -875,9 +875,11 @@ static int rts5918_periph_clock_control(const struct device *dev, clock_control_
 				switch (clk_idx) {
 				case RTS5918_PWRBTN0_PWR:
 					sys_reg->APBCLK1 |= SYSTEM_APBCLK1__PWRBTN0_Msk;
+					sys_reg->VBATIPCLK |= SYSTEM_VBATIPCLK__PWRBTN0PWR_Msk;
 					break;
 				case RTS5918_PWRBTN1_PWR:
 					sys_reg->APBCLK1 |= SYSTEM_APBCLK1__PWRBTN1_Msk;
+					sys_reg->VBATIPCLK |= SYSTEM_VBATIPCLK__PWRBTN1PWR_Msk;
 					break;
 				case RTS5918_RTC_PWR:
 					sys_reg->APBCLK1 |= SYSTEM_APBCLK1__RTC_Msk;
@@ -899,9 +901,11 @@ static int rts5918_periph_clock_control(const struct device *dev, clock_control_
 			} else {
 				switch (clk_idx) {
 				case RTS5918_PWRBTN0_PWR:
+					sys_reg->VBATIPCLK &= ~SYSTEM_VBATIPCLK__PWRBTN0PWR_Msk;
 					sys_reg->APBCLK1 &= ~SYSTEM_APBCLK1__PWRBTN0_Msk;
 					break;
 				case RTS5918_PWRBTN1_PWR:
+					sys_reg->VBATIPCLK &= ~SYSTEM_VBATIPCLK__PWRBTN1PWR_Msk;
 					sys_reg->APBCLK1 &= ~SYSTEM_APBCLK1__PWRBTN1_Msk;
 					break;
 				case RTS5918_RTC_PWR:

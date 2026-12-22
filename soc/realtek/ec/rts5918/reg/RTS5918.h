@@ -1247,6 +1247,17 @@ typedef struct {                                /*!< (@ 0x40253D00) PWRBTN0 Stru
             uint32_t            : 13;
       __IOM uint32_t RSTPULSEWIDTH : 16;        /*!< [31..16] Reset Output Pulse Width                                         */
     } CONF_b;
+
+  union {
+    __IOM uint32_t MON;                        /*!< (@ 0x00000018) PWRBTN MONITOR REGISTER                                    */
+    
+    struct {
+      __IOM uint32_t BTNSTS     : 1;            /*!< [0..0] Button Status                                       */
+      __IOM uint32_t TRIGMD     : 8;            /*!< [1..1] Counter                                            */
+            uint32_t            : 23;
+    } MON_b;
+  } ;
+
   } ;
 } PWRBTN_Type;                                  /*!< Size = 24 (0x18)                                                          */
 
