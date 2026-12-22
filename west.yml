@@ -26,7 +26,14 @@ manifest:
     - name: realtek_tee
       url-base: ssh://ctcsoc.rtkbf.com:29418/rtos      
 
-  group-filter: [-babblesim, -optional]
+  # rtk-no-update: projects that 'west update' must leave alone.
+  #   trusted-firmware-m : the RTK TF-M lives in this repo
+  #                        (realtek/tee/trusted-firmware-m); it is registered
+  #                        as a Zephyr module through EXTRA_ZEPHYR_MODULES by
+  #                        the application (N4SHT17W/CMakeLists.txt).
+  #   mcuboot            : not used (CONFIG_TFM_BL2=n, bootROM loads the image).
+  # Re-enable locally with: west config manifest.group-filter -- +rtk-no-update
+  group-filter: [-babblesim, -optional, -rtk-no-update]
 
   #
   # Please add items below based on alphabetical order
@@ -288,9 +295,18 @@ manifest:
       path: modules/crypto/mbedtls
       groups:
         - crypto
+    # Realtek LALU HW-accelerated mbedtls fork used as TF-M's secure
+    # mbedcrypto (N4SHT17W/CMakeLists.txt -> TFM_MBEDCRYPTO_PATH).
+    # Fetch only this one with: west update rtk_mbedtls_hw
+    - name: rtk_mbedtls_hw
+      url: git@github.com:benson0715/RTK_mbedtls.git
+      revision: f6579356ee38421f82deb4910667e1d9b4ec0176   # rtk-lalu "Use west_update to update rtk_hw_mbedtls"
+      path: rtk_mbedtls_hw
     - name: mcuboot
       revision: 6127fc06a54d7a364626a96a33ae652703b505e4
       path: bootloader/mcuboot
+      groups:
+        - rtk-no-update
     - name: mipi-sys-t
       path: modules/debug/mipi-sys-t
       groups:
@@ -333,7 +349,7 @@ manifest:
       path: zephyr_kernel_p/realtek/tee/trusted-firmware-m
       remote: realtek_tee
       groups:
-        - tee
+        - rtk-no-update
     - name: trusted-firmware-a
       revision: 713ffbf96c5bcbdeab757423f10f73eb304eff07
       path: modules/tee/tf-a/trusted-firmware-a
