@@ -28,17 +28,17 @@ static void enable_wakeup_module(void)
         // sys_reg->GPIOWUE_b.GPION = 1;   // Enable GPIO 111~104 wake up(Hot Key GPIO108)
         // sys_reg->GPIOWUE_b.GPIOB = 1;   // Enable GPIO 8~15 wake up(Reset GPIO010)
 		sys_reg->GPIOWUE_b.GPIOB = 0;   // Enable GPIO 8~15 wake up(Reset GPIO010)
-        sys_reg->WUE_b._RTMR = 1;                // Enable rtimer wake up
+        sys_reg->WUE_b._RTMR = 0;                // Enable rtimer wake up
         sys_reg->WUE_b._ESPI = 0;                // Enable espi wake up
         sys_reg->WUE_b._ESPIRST = 0;             // Enable espi reset wake up
 
-		*(volatile uint32_t*)(0x40230028) = 0x11008002;		// Config eSPI reset as GPIO
+		// *(volatile uint32_t*)(0x40230028) = 0x11008002;		// Config eSPI reset as GPIO
 
-		temp = espi_reg->ERSTCFG;
-		temp |= ESPI_ERSTCFG_CSINTEN;
-		temp &= ~(ESPI_ERSTCFG_RSTSTS);
-		temp &= ~(ESPI_ERSTCFG_CSSTS);
-		espi_reg->ERSTCFG = temp;
+		// temp = espi_reg->ERSTCFG;
+		// temp |= ESPI_ERSTCFG_CSINTEN;
+		// temp &= ~(ESPI_ERSTCFG_RSTSTS);
+		// temp &= ~(ESPI_ERSTCFG_CSSTS);
+		// espi_reg->ERSTCFG = temp;
 }
 
 static void disable_wakeup_module(void)
@@ -46,12 +46,12 @@ static void disable_wakeup_module(void)
         SYSTEM_Type *sys_reg = RTS5918_SCCON_REG_BASE;
 		struct espi_reg* espi_reg = RTS5918_ESPI_REG_BASE;
 		/* clear eSPI CS state before exit S5 once */
-		uint32_t temp = temp = espi_reg->ERSTCFG;//*(volatile uint32_t *)(0x402200D0); // eSPI ERSTCFG
-		temp |= 0x20;        // clear cs pin status
-		temp &= ~(0x08);	 // don't clear espi reset status
-		espi_reg->ERSTCFG = temp;	// write back to register
+		// uint32_t temp = temp = espi_reg->ERSTCFG;//*(volatile uint32_t *)(0x402200D0); // eSPI ERSTCFG
+		// temp |= 0x20;        // clear cs pin status
+		// temp &= ~(0x08);	 // don't clear espi reset status
+		// espi_reg->ERSTCFG = temp;	// write back to register
 
-		*(volatile uint32_t*)(0x40230028) = 0x00008102;		// Config as EC_Reset
+		// *(volatile uint32_t*)(0x40230028) = 0x00008102;		// Config as EC_Reset
 
         // sys_reg->GPIOWUE_b.GPIOQ = 0;   // Enable GPIO 135~128 wake up(powet button GPIO135)
         // sys_reg->GPIOWUE_b.GPION = 0;   // Enable GPIO 111~104 wake up(Hot Key GPIO108)
