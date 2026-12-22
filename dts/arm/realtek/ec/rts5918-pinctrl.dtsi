@@ -190,6 +190,13 @@
 			input-schmitt-enable;
 	};
 
+	/omit-if-no-ref/ pwrbtn0_gpio135_pin_sel: pwrbtn0_gpio135_pin_sel
+	{
+		pinmux = <REALTEK_RTS5918_PINMUX( REALTEK_RTS5918_PIN_SEL(IP_INPUT, BIT_LENGTH_2, 2, 30), 0)>;
+			input-enable;
+			input-schmitt-enable;
+	};
+
 	/omit-if-no-ref/ led1_gpio138: led1_gpio138
 	{
 		pinmux = <REALTEK_RTS5918_PINMUX(138, FUNC1)>;

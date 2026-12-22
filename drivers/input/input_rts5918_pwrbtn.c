@@ -46,8 +46,6 @@ struct rts5918_pwrbtn_config {
     const struct device *clk_dev;
     /* Power button system clock config */
     struct rts5918_sccon_subsys sccon_cfg;
-    /* Power button input signal select */
-    uint32_t pinmux_input_select;
     /* Power button pin control config */
     const struct pinctrl_dev_config *pinctrl_cfg;
 };
@@ -121,15 +119,6 @@ static int rts5918_pwrbtn_init(const struct device *dev)
 
     if (status != 0) {
         LOG_ERR("Failed to power on power button clock");
-        return status;
-    }
-
-    /* Handle pinmux input selection of the power button hardware */
-    status = rts5918_pwrbtn_pinmux_select(config->pinmux_input_select);
-
-    if (status != 0) {
-        LOG_ERR("Failed to handle power button pinmux input selection: %d",
-            config->pinmux_input_select);
         return status;
     }
 
@@ -242,7 +231,6 @@ static const struct rts5918_pwrbtn_config rts5918_pwrbtn_cfg_0 = {
         .clk_grp = DT_CLOCKS_CELL(DT_NODELABEL(pwrbtn0), clk_grp),
         .clk_idx = DT_CLOCKS_CELL(DT_NODELABEL(pwrbtn0), clk_idx),
     },
-    .pinmux_input_select = DT_INST_PROP(0, pinmux_sel),
     .pinctrl_cfg = PINCTRL_DT_INST_DEV_CONFIG_GET(0),
 };
 

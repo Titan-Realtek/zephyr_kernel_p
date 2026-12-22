@@ -907,8 +907,7 @@
 			interrupts = <147 1>, <112 1>;
 			interrupt-names = "press", "timeout";
 			interrupt-parent = <&nvic>;
-			pinmux-sel = <2>;
-			pinctrl-0 = <&pwrbtn0_gpio135>;
+			pinctrl-0 = <&pwrbtn0_gpio135 &pwrbtn0_gpio135_pin_sel>;
 			pinctrl-names = "default";
 			status = "okay";
 		};
