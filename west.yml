@@ -299,7 +299,7 @@ manifest:
     # mbedcrypto (N4SHT17W/CMakeLists.txt -> TFM_MBEDCRYPTO_PATH).
     # Fetch only this one with: west update rtk_mbedtls_hw
     - name: rtk_mbedtls_hw
-      url: git@github.com:benson0715/RTK_mbedtls.git
+      url: https://github.com/benson0715/RTK_mbedtls.git
       revision: f6579356ee38421f82deb4910667e1d9b4ec0176   # rtk-lalu "Use west_update to update rtk_hw_mbedtls"
       path: rtk_mbedtls_hw
     - name: mcuboot
