@@ -55,6 +55,7 @@ SIGNATURE_KEY_LEN = 0
 RED_TEXT_COLOR = "\033[31m"
 RESET_TEXT_COLOR = "\033[0m"
 
+
 def keyidx_range_check(value):
     """
     Check if the key inex is between 0 and 15
@@ -406,7 +407,7 @@ def calculate_dual_image_hash(original_bin, dual_image_hash_alg, dual_sign):
         original.close()
         digest.close()
 
-def calculate_signature(key_index, public_key_bin, secret_key_bin, signature_algorithm):
+def calculate_signature(original_bin, key_index, public_key_bin, secret_key_bin, signature_algorithm):
     if(public_key_bin or secret_key_bin or signature_algorithm) is None:
         return
 
@@ -451,15 +452,9 @@ def calculate_signature(key_index, public_key_bin, secret_key_bin, signature_alg
     elif(signature_algorithm == "MLDSA"):
         PUBLIC_KEY_LEN = 2592
         SECRET_KEY_LEN = 4896
-        with open("hash.bin", "rb") as digest:
-            image_hash = digest.read()
-            digest.close()
-
-        if(len(image_hash) != 0x40):
-            error_message = (f"{RED_TEXT_COLOR}Error: image_hash length is not {0x40}: {len(image_hash)}")
-            error_message += (f"{RESET_TEXT_COLOR}")
-            sys.exit(error_message)
-
+        with open("hdr.bin", "rb") as hdr, open(original_bin, "rb") as original:
+            image = hdr.read() + original.read()
+ 
         ## Read Public Key
         with open((public_key_bin[key_index]), "rb") as public_key_file:
             public_key = public_key_file.read()
@@ -508,8 +503,8 @@ def calculate_signature(key_index, public_key_bin, secret_key_bin, signature_alg
             libpqcrystals_dilithium5_sign.sign_signature.restype = ctypes.c_int
             result = libpqcrystals_dilithium5_sign.sign_signature(
                 "signature.bin".encode('utf-8'),
-                (ctypes.c_uint8 * len(image_hash))(*image_hash),
-                len(image_hash),
+                (ctypes.c_uint8 * len(image))(*image),
+                len(image),
                 (ctypes.c_uint8 * len(secret_key))(*secret_key),
             )
             if(result != 0):
@@ -540,8 +535,8 @@ def calculate_signature(key_index, public_key_bin, secret_key_bin, signature_alg
             libpqcrystals_dilithium5_sign.sign_signature.restype = ctypes.c_int
             result = libpqcrystals_dilithium5_sign.sign_signature(
                 "signature.bin".encode('utf-8'),
-                (ctypes.c_uint8 * len(image_hash))(*image_hash),
-                len(image_hash),
+                (ctypes.c_uint8 * len(image))(*image),
+                len(image),
                 (ctypes.c_uint8 * len(secret_key))(*secret_key),
             )
             if(result != 0):
@@ -1068,7 +1063,7 @@ def main():
 
     calculate_dual_image_hash(args.original_bin, args.dual_image_hash_alg, args.dual_sign)
 
-    calculate_signature(args.key_index, args.public_key_bin, args.secret_key_bin, args.signature_algorithm)
+    calculate_signature(args.original_bin, args.key_index, args.public_key_bin, args.secret_key_bin, args.signature_algorithm)
     # Dual signagure only supoorts ECDSA
     calculate_dual_signature(args.dual_sign, args.key_index, args.dual_public_key_bin, args.dual_secret_key_bin)
 
