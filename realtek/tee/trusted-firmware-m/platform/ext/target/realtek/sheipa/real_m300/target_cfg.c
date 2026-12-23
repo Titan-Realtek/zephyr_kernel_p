@@ -117,6 +117,16 @@ extern ARM_DRIVER_MPC Driver_SRAM1_MPC, Driver_SRAM2_MPC;
 #define PKE_ENGINE_BASE_S       (0x40080000)
 #define PKE_ENGINE_LIMIT_S      (0x400BFFFF)
 
+/* SPE (no BL2) peripheral split:
+ *   0x4000_0000 - 0x4003_FFE0 (NS) -- Peripheral
+ *   0x4004_0000 - 0x400F_FFE0 (S)  -- Peripheral_CRYPTO_ENGINE (Secure)
+ *                                     SHA2/SHA3/AES/key manager, LALU PKE
+ *                                     and LALU ML-DSA (0x400C0000)
+ *   0x4010_0000 - 0x5007_FFE0 (NS) -- Peripheral
+ * Uncovered ranges are SAU-default Secure. PUFOTP (0x40300000) is still NS:
+ * the NS kernel writes its boot-select register (soc.c, +0x6D8). */
+#define SECURE_PERIPH_LIMIT_S   (0x400FFFFF)
+
 /* Enable system reset request for CPU 0 */
 #define ENABLE_CPU0_SYSTEM_RESET_REQUEST (1U << 4U)
 
@@ -359,16 +369,11 @@ const struct sau_cfg_t sau_cfg[] = {
         false,
     },
 #else
-    /* SPE: split the upper NS window around the LALU PKE block so
-     * 0x40080000..0x400BFFFF stays SAU-default Secure. */
+    /* SPE: 0x40040000..0x400FFFFF (crypto engine, LALU PKE and ML-DSA) stays
+     * SAU-default Secure. */
     {
-        (CRYPTO_ENGINE_LIMIT_S + 1),    /* 0x40047000 */
-        (PKE_ENGINE_BASE_S - 1),        /* 0x4007FFFF */
-        false,
-    },
-    {
-        (PKE_ENGINE_LIMIT_S + 1),       /* 0x400C0000 */
-        PERIPHERALS_BASE_NS_END,
+        (SECURE_PERIPH_LIMIT_S + 1),    /* 0x40100000 */
+        PERIPHERALS_BASE_NS_END,        /* 0x5007FFFF */
         false,
     },
 #endif
