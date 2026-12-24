@@ -111,7 +111,7 @@ static void rts5918_heavy_sleep(void)
 	 * Set wake-up interrupt priority to the lowest and synchronize to
 	 * ensure that this is visible to the WFI instruction.
 	 */
-	__set_BASEPRI(0);
+	// __set_BASEPRI(0);
 	__ISB();
 
 	realtek_WFI();
