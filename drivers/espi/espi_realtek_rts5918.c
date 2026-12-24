@@ -2693,8 +2693,14 @@ static void espi_oob_chg_isr(const struct device *dev)
  */
 #define RTS5918_OOB_BUF_MIN_ADDR 0x20080000UL
 
+#if defined(CONFIG_SOC_RTS5918B)
+
+static uint8_t oob_tx_buffer[OOB_BUFFER_SIZE] __aligned(4);
+static uint8_t oob_rx_buffer[OOB_BUFFER_SIZE] __aligned(4);
+#else
 static uint8_t oob_tx_buffer[OOB_BUFFER_SIZE] __noinit __aligned(4);
 static uint8_t oob_rx_buffer[OOB_BUFFER_SIZE] __noinit __aligned(4);
+#endif
 
 static int espi_oob_ch_setup(const struct device *dev)
 {
