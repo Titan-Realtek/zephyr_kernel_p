@@ -28,7 +28,7 @@
 #include <zephyr/drivers/clock_control/clock_control_rts5918.h>
 #include "reg/reg_timer.h"
 #include <zephyr/logging/log.h>
-LOG_MODULE_REGISTER(counter_realtek_rts5918, 4);//CONFIG_COUNTER_LOG_LEVEL);
+LOG_MODULE_REGISTER(counter_realtek_rts5918, CONFIG_COUNTER_LOG_LEVEL);
 struct counter_rts5918_config {
 	struct counter_config_info info;
 	void (*config_func)(void);
