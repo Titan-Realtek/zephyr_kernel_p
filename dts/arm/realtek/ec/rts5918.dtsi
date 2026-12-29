@@ -69,6 +69,14 @@
 		interrupt-parent = <&nvic>;
 		ranges;
 
+        nvic: interrupt-controller@e000e100 {
+            compatible = "arm,v8m-nvic";
+            reg = <0xe000e100 0xc00>;
+            interrupt-controller;
+            #interrupt-cells = <2>;
+            arm,num-irq-priority-bits = <3>;
+        };
+
 		bbram0: bb-ram@20200000 {
 			compatible = "realtek,rts5918-bbram";
 			reg = <0x20200000 0x100>;
@@ -914,7 +922,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230000 0x20>;
 				ngpios = <8>;
-				interrupts = <0 1>;
+				interrupts = <0 0>;
 			};
 
 			/* GPIO8-GPIO15 */
@@ -925,7 +933,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230020 0x20>;
 				ngpios = <8>;
-				interrupts = <1 1>;
+				interrupts = <1 0>;
 			};
 
 			/* GPIO16-GPIO23 */
@@ -936,7 +944,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230040 0x20>;
 				ngpios = <8>;
-				interrupts = <2 1>;
+				interrupts = <2 0>;
 			};
 
 			/* GPIO24-GPIO31 */
@@ -947,7 +955,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230060 0x20>;
 				ngpios = <8>;
-				interrupts = <3 1>;
+				interrupts = <3 0>;
 			};
 
 			/* GPIO32-GPIO39 */
@@ -958,7 +966,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230080 0x20>;
 				ngpios = <8>;
-				interrupts = <4 1>;
+				interrupts = <4 0>;
 			};
 
 			/* GPIO40-GPIO47 */
@@ -969,7 +977,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402300A0 0x20>;
 				ngpios = <8>;
-				interrupts = <5 1>;
+				interrupts = <5 0>;
 			};
 
 			/* GPIO48-GPIO55 */
@@ -980,7 +988,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402300C0 0x20>;
 				ngpios = <8>;
-				interrupts = <6 1>;
+				interrupts = <6 0>;
 			};
 
 			/* GPIO56-GPIO63 */
@@ -991,7 +999,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402300E0 0x20>;
 				ngpios = <8>;
-				interrupts = <7 1>;
+				interrupts = <7 0>;
 			};
 
 			/* GPIO64-GPIO71 */
@@ -1002,7 +1010,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230100 0x20>;
 				ngpios = <8>;
-				interrupts = <8 1>;
+				interrupts = <8 0>;
 			};
 
 			/* GPIO72-GPIO79 */
@@ -1013,7 +1021,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230120 0x20>;
 				ngpios = <8>;
-				interrupts = <9 1>;
+				interrupts = <9 0>;
 			};
 
 			/* GPIO80-GPIO87 */
@@ -1024,7 +1032,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230140 0x20>;
 				ngpios = <8>;
-				interrupts = <10 1>;
+				interrupts = <10 0>;
 			};
 
 			/* GPIO88-GPIO95 */
@@ -1035,7 +1043,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230160 0x20>;
 				ngpios = <8>;
-				interrupts = <11 1>;
+				interrupts = <11 0>;
 			};
 
 			/* GPIO96-GPIO103 */
@@ -1046,7 +1054,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230180 0x20>;
 				ngpios = <8>;
-				interrupts = <12 1>;
+				interrupts = <12 0>;
 			};
 
 			/* GPIO104-GPIO111 */
@@ -1057,7 +1065,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402301A0 0x20>;
 				ngpios = <8>;
-				interrupts = <13 1>;
+				interrupts = <13 0>;
 			};
 
 			/* GPIO112-GPIO119 */
@@ -1068,7 +1076,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402301C0 0x20>;
 				ngpios = <8>;
-				interrupts = <14 1>;
+				interrupts = <14 0>;
 			};
 
 			/* GPIO120-GPIO127 */
@@ -1079,7 +1087,7 @@
 				#gpio-cells = <2>;
 				reg = <0x402301E0 0x20>;
 				ngpios = <8>;
-				interrupts = <15 1>;
+				interrupts = <15 0>;
 			};
 
 			/* GPIO128-GPIO135 */
@@ -1090,7 +1098,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230200 0x20>;
 				ngpios = <8>;
-				interrupts = <16 1>;
+				interrupts = <16 0>;
 			};
 
 			/* GPIO136-GPIO143 */
@@ -1101,7 +1109,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230220 0x20>;
 				ngpios = <8>;
-				interrupts = <17 1>;
+				interrupts = <17 0>;
 			};
 
 			/* GPIO144-GPIO151 */
@@ -1112,7 +1120,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230240 0x20>;
 				ngpios = <8>;
-				interrupts = <18 1>;
+				interrupts = <18 0>;
 			};
 
 			/* GPIO152-GPIO159 */
@@ -1123,7 +1131,7 @@
 				#gpio-cells = <2>;
 				reg = <0x40230260 0x20>;
 				ngpios = <8>;
-				interrupts = <19 1>;
+				interrupts = <19 0>;
 			};
 		};
 	};

@@ -75,7 +75,7 @@ static void rts5918_heavy_sleep(void)
 	uint32_t basepri = 0U;
 	// printk("+ %lld\n", k_uptime_get());
 
-	enable_wakeup_module();
+	// enable_wakeup_module();
 
 	/*
 	 * PRIMASK is always cleared on ARMv7-M and ARMv8-M (not used
@@ -128,8 +128,6 @@ static void rts5918_heavy_sleep(void)
 	}
 
 	__set_BASEPRI(basepri);
-	__enable_irq();
-	__ISB();
 
 	after_rts5918_sleep();
 	disable_wakeup_module();
@@ -154,6 +152,9 @@ void pm_state_exit_post_ops(enum pm_state state, uint8_t substate_id)
 {
 	ARG_UNUSED(state);
 	ARG_UNUSED(substate_id);
+
+	__enable_irq();
+	__ISB();
 
 	irq_unlock(0);
 
