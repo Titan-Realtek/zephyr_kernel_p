@@ -146,6 +146,10 @@ int tfm_plat_provisioning_is_required(void)
     enum tfm_plat_err_t err;
     enum plat_otp_lcs_t lcs;
 
+#ifdef RTK_OTP_BYPASS
+    return 0;
+#endif
+
     err = tfm_plat_otp_read(PLAT_OTP_ID_LCS, sizeof(lcs), (uint8_t*)&lcs);
     if (err != TFM_PLAT_ERR_SUCCESS) {
         return err;

@@ -69,7 +69,9 @@ static fih_int tfm_core_init(void)
         }
     }
 
+#ifndef RTK_OTP_BYPASS
     tfm_plat_provisioning_check_for_dummy_keys();
+#endif
 
     /* Configures architecture */
     tfm_arch_config_extensions();

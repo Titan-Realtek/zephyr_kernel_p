@@ -20,9 +20,14 @@
 
 enum tfm_plat_err_t tfm_plat_otp_init(void)
 {
+#ifdef RTK_OTP_BYPASS
+    return TFM_PLAT_ERR_SUCCESS;
+#else
     return init_otp_nv_counters_flash();
+#endif /* RTK_OTP_BYPASS */
 }
 
+#ifndef RTK_OTP_BYPASS
 static enum tfm_plat_err_t write_to_output(enum tfm_otp_element_id_t id,
                                         uint32_t offset, size_t out_len,
                                         uint8_t *out)
@@ -45,10 +50,19 @@ static enum tfm_plat_err_t write_to_output(enum tfm_otp_element_id_t id,
 
     return TFM_PLAT_ERR_SUCCESS;
 }
+#endif /* RTK_OTP_BYPASS */
 
 enum tfm_plat_err_t tfm_plat_otp_read(enum tfm_otp_element_id_t id,
                                       size_t out_len, uint8_t *out)
 {
+#ifdef RTK_OTP_BYPASS
+    /* No OTP storage: every element reads as zero. Never leave the caller's
+     * buffer uninitialized, the builtin key loader copies the HUK from it.
+     */
+    (void)id;
+    memset(out, 0, out_len);
+    return TFM_PLAT_ERR_SUCCESS;
+#else
     switch (id) {
     case PLAT_OTP_ID_HUK:
         return write_to_output(id, offsetof(struct flash_otp_nv_counters_region_t, huk), out_len, out);
@@ -125,9 +139,11 @@ enum tfm_plat_err_t tfm_plat_otp_read(enum tfm_otp_element_id_t id,
     default:
         return TFM_PLAT_ERR_UNSUPPORTED;
     }
+#endif /* RTK_OTP_BYPASS */
 }
 
 #if defined(OTP_WRITEABLE)
+#ifndef RTK_OTP_BYPASS
 static enum tfm_plat_err_t read_from_input(enum tfm_otp_element_id_t id,
                                       uint32_t offset, size_t in_len,
                                       const uint8_t *in)
@@ -168,10 +184,17 @@ static enum tfm_plat_err_t read_from_input(enum tfm_otp_element_id_t id,
 
     return TFM_PLAT_ERR_SUCCESS;
 }
+#endif /* RTK_OTP_BYPASS */
 
 enum tfm_plat_err_t tfm_plat_otp_write(enum tfm_otp_element_id_t id,
                                        size_t in_len, const uint8_t *in)
 {
+#ifdef RTK_OTP_BYPASS
+    (void)id;
+    (void)in_len;
+    (void)in;
+    return TFM_PLAT_ERR_SUCCESS;
+#else
     switch (id) {
     case PLAT_OTP_ID_HUK:
         return read_from_input(id, offsetof(struct flash_otp_nv_counters_region_t, huk), in_len, in);
@@ -247,6 +270,7 @@ enum tfm_plat_err_t tfm_plat_otp_write(enum tfm_otp_element_id_t id,
     default:
         return TFM_PLAT_ERR_UNSUPPORTED;
     }
+#endif /* RTK_OTP_BYPASS */
 }
 #else
 enum tfm_plat_err_t tfm_plat_otp_write(enum tfm_otp_element_id_t id,

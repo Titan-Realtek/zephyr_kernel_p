@@ -104,7 +104,15 @@ target_compile_definitions(platform_s
     PUBLIC
         $<$<BOOL:${TEST_NS_FPU}>:TEST_NS_FPU>
         $<$<BOOL:${TEST_S_FPU}>:TEST_S_FPU>
+        # No BL2 (CS27 parity, NPCK_BYPASS): the flash emulated OTP / NV counters
+        # are not used, so TF-M never reads, erases or writes the SPI flash.
+        $<$<NOT:$<BOOL:${BL2}>>:RTK_OTP_BYPASS>
 )
+
+# With the bypass the HUK / IAK read as zero, so nothing may depend on them.
+if(NOT BL2 AND (TFM_PARTITION_PROTECTED_STORAGE OR TFM_PARTITION_INITIAL_ATTESTATION))
+    message(FATAL_ERROR "RTK_OTP_BYPASS: Protected Storage / Initial Attestation need real OTP storage")
+endif()
 
 #========================= Platform BL2 =======================================#
 
