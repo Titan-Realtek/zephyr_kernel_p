@@ -25,7 +25,7 @@ if (CONFIG_REALTEK_RTS5918_IMG_HEADER)
         -p ${IMG_TOOL_DIR}/mldsa87.pub.bin
         -Ds ${IMG_TOOL_DIR}/sk.bin
         -Dp ${IMG_TOOL_DIR}/pk.bin
-        -k SHA2_384
+        -k SHA3_384
         -Dk SHA2_384
         -S MLDSA
         -F ${CONFIG_REALTEK_RTS_IMG_HEADER_SPI_FREQ_MHZ}
