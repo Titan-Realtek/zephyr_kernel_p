@@ -11,9 +11,38 @@
  * @brief GPIO Controller (GPIO)
  */
 
-typedef struct {
-	volatile uint32_t GCR[132];
-} GPIO_Type;
+// typedef struct {
+// 	volatile uint32_t GCR[132];
+// } GPIO_Type;
+
+typedef struct {                                /*!< (@ 0x40230000) GPIO Structure                                             */
+  
+  union {
+    volatile uint32_t GCR[160];                    /*!< (@ 0x00000000) CONTROL REGISTER                                           */
+    
+    struct {
+      volatile uint32_t DIR        : 1;            /*!< [0..0] Direction                                                          */
+      volatile uint32_t INDETEN    : 1;            /*!< [1..1] Input Detection Enable                                             */
+      volatile uint32_t INVOLMD    : 1;            /*!< [2..2] Input Voltage Mode                                                 */
+      volatile  uint32_t PINSTS     : 1;            /*!< [3..3] Status of GPIO Pin                                                 */
+            uint32_t            : 4;
+      volatile uint32_t MFCTRL     : 3;            /*!< [10..8] Multiple Function Control                                         */
+      volatile uint32_t OUTDRV     : 1;            /*!< [11..11] Driving Current Selection                                        */
+      volatile uint32_t SLEWRATE   : 1;            /*!< [12..12] Slew Rate Selection                                              */
+      volatile uint32_t PULLDWEN   : 1;            /*!< [13..13] Internal Pull-Down Resistor Enable                               */
+      volatile uint32_t PULLUPEN   : 1;            /*!< [14..14] Internal Pull-Up Resistor Enable                                 */
+      volatile uint32_t SCHEN      : 1;            /*!< [15..15] Schmitter-Trigger Enable                                         */
+      volatile uint32_t OUTMD      : 1;            /*!< [16..16] Output Mode Selection                                            */
+      volatile uint32_t OUTCTRL    : 1;            /*!< [17..17] Output Control                                                   */
+            uint32_t            : 6;
+      volatile uint32_t INTCTRL    : 3;            /*!< [26..24] Type of GPIO Interrupt                                           */
+            uint32_t            : 1;
+      volatile uint32_t INTEN      : 1;            /*!< [28..28] Interrupt Enable                                                 */
+            uint32_t            : 2;
+      volatile uint32_t INTSTS     : 1;            /*!< [31..31] Interrupt Status                                                 */
+    } GCR_b[160];
+  } ;
+} GPIO_Type;                                    /*!< Size = 640 (0x280)        
 
 /* GCR */
 #define GPIO_GCR_DIR_Pos      (0UL)
