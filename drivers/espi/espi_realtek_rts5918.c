@@ -9,6 +9,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/drivers/espi.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/pinctrl.h>
@@ -3466,6 +3467,21 @@ void response_tx_thread(void)
 	}
 }
 
+static int rts5918_espi_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		ret = espi_rts5918_init(dev);
+        break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return ret;
+}
+
 K_THREAD_DEFINE(taf_rx_tid, 1024, taf_rx_thread, NULL, NULL, NULL,
                 0, 0, 0);
 
@@ -3529,5 +3545,7 @@ static const struct espi_rts5918_config espi_rts5918_config = {
 	.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(0),
 };
 
-DEVICE_DT_INST_DEFINE(0, &espi_rts5918_init, NULL, &espi_rts5918_data_0, &espi_rts5918_config,
+PM_DEVICE_DT_INST_DEFINE(0, rts5918_espi_pm_action);
+
+DEVICE_DT_INST_DEFINE(0, &espi_rts5918_init, PM_DEVICE_DT_INST_GET(0), &espi_rts5918_data_0, &espi_rts5918_config,
 		      PRE_KERNEL_2, CONFIG_ESPI_INIT_PRIORITY, &espi_rts5918_driver_api);

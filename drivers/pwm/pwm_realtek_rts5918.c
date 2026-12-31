@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/logging/log.h>
@@ -155,6 +156,21 @@ static int pwm_rts5918_init(const struct device *dev)
 	return rc;
 }
 
+static int rts5918_pwm_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		ret = pwm_rts5918_init(dev);
+        break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return ret;
+}
+
 #define RTS5918_PWM_PINCTRL_DEF(inst) PINCTRL_DT_INST_DEFINE(inst)
 
 #define RTS5918_PWM_CONFIG(inst)                                                                   \
@@ -171,7 +187,8 @@ static int pwm_rts5918_init(const struct device *dev)
 #define RTS5918_PWM_DEVICE_INIT(index)                                                             \
 	RTS5918_PWM_PINCTRL_DEF(index);                                                            \
 	RTS5918_PWM_CONFIG(index);                                                                 \
-	DEVICE_DT_INST_DEFINE(index, &pwm_rts5918_init, NULL, NULL, &pwm_rts5918_config_##index,   \
+	PM_DEVICE_DT_INST_DEFINE(index, rts5918_pwm_pm_action); \
+	DEVICE_DT_INST_DEFINE(index, &pwm_rts5918_init, PM_DEVICE_DT_INST_GET(index), NULL, &pwm_rts5918_config_##index,   \
 			      POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEVICE,                     \
 			      &pwm_rts5918_driver_api);
 

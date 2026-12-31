@@ -6,6 +6,7 @@
 #define DT_DRV_COMPAT realtek_rts5918_kbd
 
 #include <zephyr/device.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_rts5918.h>
@@ -215,6 +216,21 @@ static int rts5918_kbd_init(const struct device *dev)
 	return input_kbd_matrix_common_init(dev);
 }
 
+static int rts5918_kbd_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		ret = rts5918_kbd_init(dev);
+        break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return ret;
+}
+
 PINCTRL_DT_INST_DEFINE(0);
 
 INPUT_KBD_MATRIX_DT_INST_DEFINE(0);
@@ -239,6 +255,8 @@ static const struct rts5918_kbd_config rts5918_kbd_cfg_0 = {
 };
 
 static struct rts5918_kbd_data rts5918_kbd_data_0;
+
+PM_DEVICE_DT_INST_DEFINE(0, rts5918_kbd_pm_action);
 
 DEVICE_DT_INST_DEFINE(0, &rts5918_kbd_init, PM_DEVICE_DT_INST_GET(0), &rts5918_kbd_data_0,
 		      &rts5918_kbd_cfg_0, POST_KERNEL, CONFIG_INPUT_INIT_PRIORITY, NULL);

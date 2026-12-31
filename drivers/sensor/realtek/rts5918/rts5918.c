@@ -8,6 +8,7 @@
 
 #include <errno.h>
 #include <zephyr/device.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_rts5918.h>
@@ -126,6 +127,21 @@ static int tach_rts5918_init(const struct device *dev)
 	return 0;
 }
 
+static int rts5918_tach_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		ret = tach_rts5918_init(dev);
+        break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return ret;
+}
+
 static const struct sensor_driver_api tach_rts5918_driver_api = {
 	.sample_fetch = tach_rts5918_sample_fetch,
 	.channel_get = tach_rts5918_channel_get,
@@ -144,8 +160,9 @@ static const struct sensor_driver_api tach_rts5918_driver_api = {
 	};                                                                                         \
                                                                                                    \
 	static struct tach_rts5918_data tach_data_##inst;                                          \
+	PM_DEVICE_DT_INST_DEFINE(inst, rts5918_tach_pm_action); \
                                                                                                    \
-	SENSOR_DEVICE_DT_INST_DEFINE(inst, tach_rts5918_init, NULL, &tach_data_##inst,             \
+	SENSOR_DEVICE_DT_INST_DEFINE(inst, tach_rts5918_init, PM_DEVICE_DT_INST_GET(inst), &tach_data_##inst,             \
 				     &tach_cfg_##inst, POST_KERNEL, CONFIG_SENSOR_INIT_PRIORITY,   \
 				     &tach_rts5918_driver_api);
 

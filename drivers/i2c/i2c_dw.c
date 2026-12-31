@@ -1329,6 +1329,21 @@ static int i2c_dw_initialize(const struct device *dev)
 	return ret;
 }
 
+static int rts5918_i2c_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		ret = i2c_dw_initialize(dev);
+        break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return ret;
+}
+
 #if defined(CONFIG_PINCTRL)
 #define PINCTRL_DW_DEFINE(n) PINCTRL_DT_INST_DEFINE(n)
 #define PINCTRL_DW_CONFIG(n) .pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(n),
@@ -1416,7 +1431,8 @@ static int i2c_dw_initialize(const struct device *dev)
 		RESET_DW_CONFIG(n) PINCTRL_DW_CONFIG(n) I2C_DW_INIT_PCIE(n)                        \
 			I2C_CONFIG_DMA_INIT(n)};                                                   \
 	static struct i2c_dw_dev_config i2c_##n##_runtime;                                         \
-	I2C_DEVICE_DT_INST_DEFINE(n, i2c_dw_initialize, NULL, &i2c_##n##_runtime,                  \
+	PM_DEVICE_DT_INST_DEFINE(n, rts5918_i2c_pm_action); \
+	I2C_DEVICE_DT_INST_DEFINE(n, i2c_dw_initialize, PM_DEVICE_DT_INST_GET(n), &i2c_##n##_runtime,                  \
 				  &i2c_config_dw_##n, POST_KERNEL, CONFIG_I2C_INIT_PRIORITY,       \
 				  &funcs);                                                         \
 	I2C_DW_IRQ_CONFIG(n)

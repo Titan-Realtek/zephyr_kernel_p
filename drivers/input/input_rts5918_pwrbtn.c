@@ -22,6 +22,7 @@
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_rts5918.h>
 #include <zephyr/drivers/pinctrl.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/input/input_rts5918_pwrbtn.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -249,6 +250,21 @@ static const struct rts5918_pwrbtn_driver_api rts5918_pwrbtn_driver_api_ = {
     .disable_press_nvic = pwrbtn_disable_press_nvic,
     .read_button_status = pwrbtn_read_button_status,
 };
+
+static int rts5918_pwrbtn_pm_action(const struct device *dev, enum pm_device_action action)
+{
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+        return rts5918_pwrbtn_init(dev);
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return 0;
+}
+
+PM_DEVICE_DT_INST_DEFINE(0, rts5918_pwrbtn_pm_action);
 
 DEVICE_DT_INST_DEFINE(0, &rts5918_pwrbtn_init, PM_DEVICE_DT_INST_GET(0), &rts5918_pwrbtn_dat_0,
               &rts5918_pwrbtn_cfg_0, POST_KERNEL, CONFIG_INPUT_INIT_PRIORITY, &rts5918_pwrbtn_driver_api_);

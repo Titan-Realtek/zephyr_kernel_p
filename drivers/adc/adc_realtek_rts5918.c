@@ -10,6 +10,7 @@
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_rts5918.h>
 #include <zephyr/drivers/pinctrl.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/sys/util.h>
 
 #include "reg/reg_adc.h"
@@ -317,6 +318,22 @@ static int adc_rts5918_init(const struct device *dev)
 	return 0;
 }
 
+static int rts5918_adc_pm_action(const struct device *dev, enum pm_device_action action)
+{
+	int ret = 0;
+
+    switch (action) {
+    case PM_DEVICE_ACTION_RESUME:
+		adc_rts5918_init(dev);
+		break;
+    case PM_DEVICE_ACTION_SUSPEND:
+        break;
+    default:
+        return -ENOTSUP;
+    }
+    return 0;
+}
+
 #define DEV_CONFIG_CLK_DEV_INIT(n)                                                                 \
 	.clk_dev = DEVICE_DT_GET(DT_INST_CLOCKS_CTLR(n)),                                          \
 	.sccon_cfg = {                                                                             \
@@ -343,8 +360,9 @@ static int adc_rts5918_init(const struct device *dev)
 		ADC_CONTEXT_INIT_LOCK(adc_rts5918_dev_data_##n, ctx),                              \
 		ADC_CONTEXT_INIT_SYNC(adc_rts5918_dev_data_##n, ctx),                              \
 	};                                                                                         \
-                                                                                                   \
-	DEVICE_DT_INST_DEFINE(n, adc_rts5918_init, NULL, &adc_rts5918_dev_data_##n,                \
+    PM_DEVICE_DT_INST_DEFINE(n, rts5918_adc_pm_action); 	\
+															\
+	DEVICE_DT_INST_DEFINE(n, adc_rts5918_init, PM_DEVICE_DT_INST_GET(n), &adc_rts5918_dev_data_##n,                \
 			      &adc_rts5918_dev_cfg_##n, PRE_KERNEL_1, CONFIG_ADC_INIT_PRIORITY,    \
 			      &adc_rts5918_api_##n);
 
